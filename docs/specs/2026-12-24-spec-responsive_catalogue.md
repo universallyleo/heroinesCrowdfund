@@ -32,10 +32,10 @@ cells when the user changes the metric, filter or visible columns. Give the rema
 columns enough room for full amounts. Switch to the compact layout before labels or
 numbers overlap. A project can expand across the table beneath its own row.
 
-The [early funding study](../prototypes/funding-row.html) illustrates logo placement,
-watermarks and shading. This specification supersedes its header, sorting and disclosure
-experiments. Measurements, icon geometry and the treatment of crowded labels below
-are starting points for visual validation.
+The [early funding study](../prototypes/funding-row.html) illustrates logo placement
+and shading. Its project-photo watermark is superseded by the decision below, as are
+its header, sorting and disclosure experiments. Measurements, icon geometry and the
+treatment of crowded labels below are starting points for visual validation.
 
 ## Table behaviour
 
@@ -84,8 +84,8 @@ same results. Keep the original snapshot immutable.
   Use the same position for numbering and shading so the pattern continues across page
   breaks. The hover and keyboard focus highlight takes precedence.
 - The upper-right 詳細設定 button opens 表示 and 優先順. Keep 文字のみ
-  accessible beside it. Under 表示, toggle 行の背景色を交互に表示, グループロゴ and
-  背景写真 independently. These switches take effect immediately and preserve the current
+  accessible beside it. Under 表示, toggle 行の背景色を交互に表示 and グループロゴ
+  independently. These switches take effect immediately and preserve the current
   order and page. Changing 表示件数 returns to page 1. Sort changes in the settings
   panel take effect on 適用. Keep the three quick sort arrows in the table header.
 - When five projects are shown per page, page 2 starts at shaded position 6.
@@ -99,24 +99,22 @@ same results. Keep the original snapshot immutable.
 - Make the logo and name area one CAMPFIRE link. Show the external-link indicator next to the name,
   underline on hover or focus and include the event and year in the accessible link name.
 - Give 内訳 its own button inside the pinned member cell. Use a dedicated area about
-  44 px wide at the right edge, outside the link and clear of the watermark.
+  44 px wide at the right edge, outside the link.
   Label that area once with 内訳 in the table header. Use a down chevron while
   collapsed and an up chevron while expanded. Keep the control aligned across rows.
   Use an accessible name such as あいすの内訳を開く, aria-expanded and aria-controls.
   Keep focus on the button. Skip the rotation animation when reduced motion is requested.
   Opening details never navigates to CAMPFIRE or changes row positions.
-- By default, show the group logo on a plain surface and use the project's main CAMPFIRE
-  image as a watermark behind the name and group only. The entire logo area, including
-  its padding, stays clear. When the logo is hidden or missing, the name and watermark
-  use the freed space while keeping the disclosure clear.
-  In the prototype, crop to fill, anchor at 36% vertically and start at 13% opacity.
-  Missing images leave an opaque base with the same text position.
-- Display controls allow グループロゴ and 背景写真 to be switched independently. 文字のみ hides
-  both. The prototype uses a 46 px main group logo from static/gpLogo and keeps all group
-  names visible, including collaborations. Allow about 270 px by 72 px with the logo.
-  Load appropriately sized images as rows approach the viewport. Keep names
-  readable while images load or if they fail. The production image source and
-  group-to-file mapping are implementation decisions.
+- Show the group logo by default on a plain surface. Retain every group name,
+  including collaborations. Allow about 270 px by 72 px with the logo.
+  A missing logo leaves a clean text cell. The group-to-file mapping is an
+  implementation decision.
+- Display settings let the user hide or show the group logo. 文字のみ hides it.
+- The user decided to remove the project-header photo watermark because using
+  CAMPFIRE images could require contacting rights holders or the platform.
+  Do not scrape, store, load or display project photos as member-cell backgrounds,
+  and do not offer a background-photo setting. This supersedes the earlier
+  default watermark and optional clean view shown in the prototype.
 - Leave portraits optional for a later design. No portrait scraping or blank photo slots.
 
 ## Funding, final goal and period

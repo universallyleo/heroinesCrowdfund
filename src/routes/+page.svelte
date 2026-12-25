@@ -49,7 +49,7 @@
 			<label class="agency-select"
 				>事務所<select bind:value={selectedId}
 					>{#each agencies as agency}<option value={agency.id}>{agency.label}</option
-					>{/each}</select
+						>{/each}</select
 				></label
 			>
 		</header>
@@ -71,14 +71,15 @@
 		{#if result.status === 'ready' && result.agencyId === selectedId && result.data.processedData.length > 0}
 			{#key result.agencyId}<AgencyProjects
 					view={result.data}
+					agencyId={result.agencyId}
 					bind:settings={sessions[result.agencyId]}
 				/>{/key}
 		{/if}
 		<footer>
 			<div class="footer-meta">
 				<div>
-					データソース：{#each selected.sources as source, i}{#if i > 0}・{/if}<a
-							href={source.url}>{source.label}</a
+					データソース：{#each selected.sources as source, i}{#if i > 0}・{/if}<a href={source.url}
+							>{source.label}</a
 						>{/each}
 				</div>
 				<div>データ最終更新：{formatUpdateDate(selected.metadata.updatedAt)}</div>

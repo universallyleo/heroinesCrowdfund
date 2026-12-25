@@ -3,10 +3,13 @@
 	import { MoneyString } from './procData.js';
 	import { createAgencyState, applyDraft, resetFilters } from './agencyState.js';
 	import GroupFilter from './GroupFilter.svelte';
-	let { view, settings = $bindable() } = $props();
+	let { view, settings = $bindable(), onApplied = () => {} } = $props();
 	let error = $state('');
 	const collator = new Intl.Collator('ja');
 	let gps = $derived([...view.gpMap.keys()].sort(collator.compare));
+	let types = $derived(
+		[...new Set(view.processedData.map((row) => row.type).filter(Boolean))].sort(collator.compare)
+	);
 	let bounds = $derived(createAgencyState(view).draft);
 	let members = $derived(
 		[...new Set(settings.draft.groups.flatMap((gp) => [...(view.gpMap.get(gp)?.mbs ?? [])]))].sort(
@@ -21,6 +24,7 @@
 		try {
 			applyDraft(settings);
 			error = '';
+			onApplied();
 		} catch (e) {
 			error = e.message;
 		}
@@ -46,6 +50,14 @@
 				><option value="">全部</option
 				>{#each [...view.yrSelection].sort((a, b) => b - a) as year}<option value={year}
 						>{year}</option
+					>{/each}</select
+			></label
+		>
+	</div>
+	<div class="filter-group">
+		<label
+			>イベント種類<select bind:value={settings.draft.type}
+				><option value="">全部</option>{#each types as type}<option value={type}>{type}</option
 					>{/each}</select
 			></label
 		>
@@ -77,6 +89,7 @@
 			onclick={() => {
 				resetFilters(settings, view);
 				error = '';
+				onApplied();
 			}}>リセット</button
 		>
 	</div>

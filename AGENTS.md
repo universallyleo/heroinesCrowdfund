@@ -65,7 +65,8 @@ database service, runtime data API, or LLM integration.
 ## Stack
 
 - Svelte 5 runes, SvelteKit 2, Vite 7, JavaScript ES modules with JSDoc.
-- `@vincjo/datatables` manages sorting and pagination; pure agency filters select table rows.
+- `ProjectDataTable.svelte` manages table sorting, event filters and pagination;
+  pure agency filters select rows for its parent. The table integration is on a feature branch.
 - Component CSS and shared CSS variables; no CSS framework.
 - Bun for dependencies and data scripts; `bun.lock` is the committed lockfile.
 - Python CLI with `requests` and BeautifulSoup for automated scraping; the notebook
@@ -84,7 +85,8 @@ database service, runtime data API, or LLM integration.
 | `src/lib/procData.js`                                     | Pure per-snapshot rows/indexes; money and UTC calendar-day formatting.       |
 | `src/lib/agencies.js`, `agencyCatalog.js`                 | Registry imports, lazy/cached loading, stale-result protection, Japan dates. |
 | `src/lib/agencyState.js`                                  | Independent draft/applied filters, defaults/reset, pure row selection.       |
-| `src/lib/AgencyProjects.svelte`                           | Keyed table/filter subtree, restored sort/pagination, existing columns.      |
+| `src/lib/AgencyProjects.svelte`                           | Keyed table/filter subtree, logo mapping and per-agency state.               |
+| `src/lib/ProjectDataTable.svelte`, `projectTable.js`      | Responsive table, reward calculations, sorting and display settings.         |
 | `src/lib/data/agencies.json`                              | Registry consumed by JS and Python.                                          |
 | `src/lib/data/agencies/*/metadata.json`                   | Agency ownership and last record-content update timestamp.                   |
 | `src/lib/data/agencies/madsink/projects.json`             | Reviewed MAD’S iNK completed records.                                        |

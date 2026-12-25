@@ -158,10 +158,11 @@ export function processAgencyData(data) {
 	const processedData = data.reduce((arr, o, i) => {
 		if (o.per !== '終了') return arr;
 		const r = Object.assign(
-			pick(o, ['total', 'url', 'start', 'end', 'pricePatrons', 'eventYear']),
+			pick(o, ['total', 'url', 'start', 'end', 'pricePatrons', 'eventYear', 'finalGoalYen']),
 			o.subject
 		);
 		r.totalpatrons = o.rest;
+		r.type = r.type.trim();
 		// r.averageFund = MoneyString((o.total / o.rest).toFixed(0));
 		r.averageFund = o.rest > 0 ? o.total / o.rest : null;
 		r.pricePatrons = o.pricePatrons.map((reward) => ({ ...reward }));
