@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>メンバーと支援実績の表示案</title>
+		<style>
+			body {
+				margin: 0;
+				padding: clamp(4px, 3vw, 36px);
+				background: #f3f5f9;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="cf-study" lang="ja" aria-label="メンバーと支援実績の表示案">
+			<div class="sample">
+				<div class="toolbar">
+					<strong>プロジェクト <small>7件</small></strong>
+					<div class="display">
+						<button type="button" id="cf-plain" aria-pressed="false">文字のみ</button>
+						<button id="cf-more" aria-controls="cf-advanced" aria-expanded="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									d="M10 2h4l.6 2.5 1.9.8 2.2-1.2 2.8 2.8-1.2 2.2.8 1.9 2.1.5v3l-2.5.6-.8 1.8 1.1 2.2-2.7 2.7-2.2-1.2-1.9.8-.6 2.2H10l-.6-2.5-1.9-.8-2.2 1.1-2.8-2.8 1.2-2.2-.8-1.9-2.1-.5v-3l2.5-.6.8-1.9L3 6.3l2.7-2.7 2.2 1.2 1.6-.6Z"
+									transform="translate(1 0) scale(.91)"
+								/>
+								<circle cx="12" cy="12" r="3.7" /></svg
+							>詳細設定
+						</button>
+					</div>
+				</div>
+				<section id="cf-advanced" hidden aria-label="詳細設定">
+					<div class="toolbar">
+						<div class="tabs">
+							<button id="cf-view" aria-pressed="true">表示</button>
+							<button id="cf-keys" aria-pressed="false">優先順</button>
+							<button id="cf-mix" aria-pressed="false">加重スコア</button>
+						</div>
+						<button id="cf-close" aria-label="閉じる">閉じる</button>
+					</div>
+					<div id="cf-display" class="display">
+						<label><input type="checkbox" id="cf-bands" checked />行の背景色を交互に表示</label>
+						<label><input type="checkbox" id="cf-logo" checked />グループロゴ</label>
+						<label id="cf-photo-option"
+							><input type="checkbox" id="cf-photo" checked />背景写真</label
+						>
+						<label
+							>表示件数<select id="cf-size" aria-label="1ページの表示件数">
+								<option>5</option>
+								<option>10</option>
+								<option selected>20</option>
+								<option>50</option>
+								<option>100</option>
+								<option>200</option>
+								<option>300</option></select
+							>件／ページ</label
+						>
+					</div>
+					<div id="cf-priority" hidden></div>
+					<div id="cf-weights" hidden>
+						<p>この7件での各指標の順位を0〜100点に換算し、指定した比率で平均します。</p>
+						<div id="cf-ranges"></div>
+					</div>
+					<div class="toolbar" id="cf-actions" hidden>
+						<span id="cf-help"></span><button id="cf-apply">適用</button>
+					</div>
+				</section>
+				<table>
+					<thead>
+						<tr>
+							<th scope="col" class="position" aria-label="表示順">#</th>
+							<th scope="col">メンバー</th>
+							<th scope="col" id="cf-metrics"><div id="cf-buttons"></div></th>
+							<th scope="col" class="when">イベント</th>
+						</tr>
+					</thead>
+					<tbody id="cf-body"></tbody>
+				</table>
+				<div class="toolbar foot">
+					<span role="status" id="cf-status">掲載順</span>
+					<nav id="cf-pages" aria-label="ページ切り替え" hidden>
+						<button id="cf-prev">‹ 前へ</button>
+						<span id="cf-page" aria-live="polite"></span>
+						<button id="cf-next">次へ ›</button>
+					</nav>
+					<button id="cf-clear">掲載順に戻す</button>
+				</div>
+			</div>
+		</div>
+		<style>
+			#cf-study {
+				container-type: inline-size;
+				font:
+					14px/1.4 Arial,
+					'Hiragino Sans',
+					'Yu Gothic UI',
+					Meiryo,
+					sans-serif;
+				font-variant-numeric: tabular-nums;
+				--ink: light-dark(#19253b, #f3f6ff);
+				--soft: light-dark(#53617a, #bac7da);
+				--paper: light-dark(#fff, #1b2432);
+				--stripe: light-dark(#f6f8fb, #212b3b);
+				--tint: light-dark(#f2f5f9, #263142);
+				--line: light-dark(#dee4ed, #394457);
+				--blue: light-dark(#1e55b9, #a5c5ff);
+				--pale: light-dark(#e4eeff, #31466a);
+				--op: 0.13;
+				color: var(--ink);
+			}
+			#cf-study * {
+				box-sizing: border-box;
+			}
+			#cf-study [hidden] {
+				display: none !important;
+			}
+			#cf-study .sample {
+				max-width: 626px;
+				margin: auto;
+				border: 1px solid var(--line);
+				border-radius: 13px;
+				overflow: hidden;
+				background: var(--paper);
+			}
+			#cf-study :is(button, select) {
+				font: inherit;
+				color: var(--soft);
+				background: transparent;
+				border: 1px solid transparent;
+				border-radius: 6px;
+				min-height: 30px;
+				padding: 3px 7px;
+				white-space: nowrap;
+			}
+			#cf-study button:enabled:hover,
+			#cf-study button[aria-pressed='true'] {
+				background: var(--pale);
+				color: var(--blue);
+			}
+			#cf-study button:disabled {
+				opacity: 0.5;
+			}
+			#cf-study input {
+				accent-color: var(--blue);
+				margin: 0;
+			}
+			#cf-study .toolbar,
+			#cf-study .display,
+			#cf-study .display label,
+			#cf-study #cf-more {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				flex-wrap: wrap;
+			}
+			#cf-study .toolbar {
+				justify-content: space-between;
+				padding: 9px 14px;
+				font-size: 13px;
+			}
+			#cf-study strong {
+				font-size: 16px;
+			}
+			#cf-study strong small {
+				font-size: 13px;
+				font-weight: 400;
+				color: var(--soft);
+				margin-left: 3px;
+			}
+			#cf-study .display label {
+				min-height: 32px;
+				margin-right: 6px;
+			}
+			#cf-study #cf-display {
+				font-size: 13px;
+				padding: 2px 15px 10px;
+				gap: 4px 16px;
+			}
+			#cf-study #cf-display label {
+				min-height: 40px;
+			}
+			#cf-study #cf-display input {
+				width: 16px;
+				height: 16px;
+			}
+			#cf-study #cf-pages {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+			}
+			#cf-study .display button,
+			#cf-study select,
+			#cf-study .tabs button {
+				border-color: var(--line);
+				background: var(--paper);
+			}
+			#cf-study table {
+				font: inherit;
+				width: 100%;
+				border-spacing: 0;
+				table-layout: fixed;
+				color: inherit;
+			}
+			#cf-study th,
+			#cf-study td {
+				border: 0;
+				border-top: 1px solid var(--line);
+				padding: 0;
+				text-align: left;
+				font-weight: 400;
+				vertical-align: middle;
+			}
+			#cf-study thead th {
+				background: var(--tint);
+				font-size: 13px;
+				color: var(--soft);
+				font-weight: 600;
+				padding: 5px 14px;
+			}
+			#cf-study .when {
+				width: 104px;
+				padding: 5px 8px 5px 18px;
+			}
+			#cf-study .position {
+				width: 42px;
+				padding-inline: 2px;
+				text-align: center;
+				color: var(--soft);
+				font-size: 13px;
+				font-weight: 600;
+				border-right: 1px solid var(--line);
+			}
+			#cf-study #cf-metrics {
+				width: 198px;
+				padding: 4px 9px;
+			}
+			#cf-study #cf-more {
+				font-size: 12px;
+				font-weight: 500;
+				color: var(--blue);
+				gap: 4px;
+				padding: 3px 8px;
+			}
+			#cf-study #cf-more[aria-expanded='true'] {
+				background: var(--pale);
+			}
+			#cf-study #cf-more svg {
+				width: 16px;
+				height: 16px;
+			}
+			#cf-study svg {
+				width: 14px;
+				height: 14px;
+				stroke: currentColor;
+				stroke-width: 1.7;
+				fill: none;
+				stroke-linejoin: round;
+				stroke-linecap: round;
+			}
+			#cf-buttons {
+				display: flex;
+				justify-content: flex-end;
+				gap: 12px;
+				font-size: 12px;
+				font-weight: 500;
+			}
+			#cf-buttons .metric {
+				display: inline-flex;
+				align-items: center;
+				white-space: nowrap;
+			}
+			#cf-study #cf-buttons button {
+				display: inline-grid;
+				place-items: center;
+				position: relative;
+				background: none;
+				border: 0;
+				border-radius: 0;
+				padding: 0;
+				width: 21px;
+				min-height: 26px;
+				cursor: pointer;
+			}
+			#cf-study #cf-buttons svg {
+				width: 15px;
+				height: 15px;
+			}
+			#cf-study #cf-buttons sup {
+				position: absolute;
+				right: -2px;
+				top: 0;
+				font-weight: bold;
+				font-size: 9px;
+			}
+			#cf-study #cf-buttons button:is(:hover, [aria-pressed='true']) {
+				color: var(--blue);
+			}
+			#cf-study :where(.striped) tr.even {
+				background: var(--stripe);
+			}
+			#cf-study tbody tr:is(:focus-within, :hover) {
+				background: var(--pale);
+			}
+			#cf-study a {
+				display: flex;
+				align-items: stretch;
+				min-height: 72px;
+				color: inherit;
+				text-decoration: none;
+				overflow: hidden;
+			}
+			#cf-study a:focus-visible {
+				outline-offset: -3px;
+			}
+			#cf-study a:is(:hover, :focus-visible) b {
+				color: var(--blue);
+				text-decoration: underline;
+				text-underline-offset: 3px;
+			}
+			#cf-study .campaign {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: 50% 36%;
+				opacity: var(--op);
+				z-index: -1;
+			}
+			#cf-study .brand {
+				align-self: center;
+				margin: 0 10px;
+				width: 46px;
+				height: 46px;
+				border-radius: 9px;
+				box-shadow: 0 0 0 1px var(--line);
+				flex: none;
+			}
+			#cf-study .names {
+				position: relative;
+				isolation: isolate;
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				justify-content: center;
+				padding: 9px 12px;
+				font-size: 17px;
+				line-height: 1.32;
+				overflow-wrap: anywhere;
+				min-width: 0;
+			}
+			#cf-study .names svg {
+				color: var(--blue);
+				margin-left: 5px;
+				width: 13px;
+				height: 13px;
+			}
+			#cf-study .names span {
+				white-space: nowrap;
+			}
+			#cf-study .names small,
+			#cf-study .when small {
+				display: block;
+				font-size: 13px;
+				color: var(--soft);
+				margin-top: 3px;
+			}
+			#cf-study .when small {
+				margin: 0 0 3px;
+			}
+			#cf-study .money {
+				text-align: right;
+				padding: 8px 13px;
+				font-size: 13px;
+				color: var(--soft);
+			}
+			#cf-study .money .main {
+				font-size: 19px;
+				line-height: 1.35;
+				letter-spacing: -0.015em;
+				font-weight: 700;
+				color: var(--ink);
+			}
+			#cf-study .money .main small {
+				font-size: 13px;
+				padding-left: 2px;
+			}
+			#cf-study .sub {
+				display: flex;
+				align-items: baseline;
+				justify-content: flex-end;
+				gap: 5px;
+				margin-top: 3px;
+				white-space: nowrap;
+			}
+			#cf-study .money .active {
+				color: var(--blue);
+			}
+			#cf-study .score {
+				font-size: 12px;
+				color: var(--blue);
+				font-weight: 600;
+				margin-right: 10px;
+				letter-spacing: 0;
+			}
+			#cf-study .foot {
+				border-top: 1px solid var(--line);
+				color: var(--soft);
+				font-size: 12px;
+			}
+			#cf-study #cf-clear {
+				color: var(--blue);
+			}
+			#cf-study #cf-advanced {
+				border-top: 1px solid var(--line);
+				background: var(--tint);
+				padding: 6px 0;
+			}
+			#cf-study #cf-priority,
+			#cf-study #cf-weights {
+				padding: 3px 15px;
+				font-size: 13px;
+			}
+			#cf-study p {
+				margin: 0 0 8px;
+				color: var(--soft);
+			}
+			#cf-study .levels,
+			#cf-study .weight {
+				display: grid;
+				grid-template-columns: 4em minmax(0, 1fr) minmax(0, 1fr);
+				gap: 9px;
+				align-items: center;
+				margin: 5px 0;
+			}
+			#cf-study .weight {
+				grid-template-columns: 5em minmax(0, 1fr) 3em;
+			}
+			#cf-study .weight input {
+				width: 100%;
+				min-width: 0;
+			}
+			#cf-study .weight output {
+				text-align: right;
+			}
+			#cf-study #cf-help {
+				color: var(--soft);
+				font-size: 12px;
+				flex: 1;
+			}
+			#cf-study #cf-apply {
+				background: var(--blue);
+				color: var(--paper);
+				padding: 5px 18px;
+			}
+			@container (max-width:587px) {
+				#cf-study .when {
+					display: none;
+				}
+			}
+			@container (max-width:522px) {
+				#cf-study .position {
+					width: 29px;
+					font-size: 12px;
+				}
+				#cf-study .toolbar {
+					padding: 6px 9px;
+				}
+				#cf-study .toolbar strong {
+					font-size: 14px;
+				}
+				#cf-study #cf-metrics {
+					width: clamp(146px, 47%, 188px);
+					padding-inline: 4px;
+				}
+				#cf-study #cf-buttons {
+					gap: 3px;
+					font-size: 11px;
+					justify-content: center;
+				}
+				#cf-study .names {
+					font-size: 14px;
+				}
+				#cf-study .names small {
+					font-size: 11px;
+				}
+				#cf-study .brand {
+					width: 30px;
+					height: 30px;
+					margin: 0 5px;
+				}
+				#cf-study .names {
+					padding: 9px 6px;
+				}
+				#cf-study .money {
+					padding: 6px;
+					font-size: 12px;
+				}
+				#cf-study .money .main {
+					font-size: 16px;
+				}
+				#cf-study .sub {
+					gap: 3px;
+					font-size: clamp(11px, 3.2cqi, 12px);
+				}
+				#cf-study .score {
+					display: block;
+					margin: 0;
+				}
+				#cf-study select {
+					padding: 2px;
+				}
+			}
+			@container (max-width:390px) {
+				#cf-study .brand {
+					width: 25px;
+					height: 25px;
+				}
+				#cf-study .names span {
+					white-space: normal;
+				}
+				#cf-study .tabs button,
+				#cf-study #cf-close {
+					padding-inline: 4px;
+					font-size: 12px;
+				}
+				#cf-study .toolbar strong {
+					font-size: 13px;
+				}
+				#cf-study .display button {
+					font-size: 12px;
+					padding-inline: 4px;
+				}
+			}
+		</style>
+		<script>
+			(() => {
+				const root = document.getElementById('cf-study');
+				const get = (id) => root.querySelector('#cf-' + id);
+				const photos = {
+					647469:
+						'https://static-cache.camp-fire.jp/uploads/project_version/image/976234/17662a40-d296-4c3b-ac69-9b459758d3eb.jpeg?fit=max',
+					806829:
+						'https://static.camp-fire.jp/uploads/project_version/image/1296995/a3ffb9ce-82b1-4a35-926a-b20a27e289ed.jpeg?auto=format&fit=max',
+					850343:
+						'https://static.camp-fire.jp/uploads/project_version/image/1383740/9605c6b9-b58b-42fa-95bd-18f4a5a3cb3e.jpeg?auto=format&fit=max',
+					988595:
+						'https://static.camp-fire.jp/uploads/project_version/image/1664849/93eb3d01-2ec1-4600-9ee2-44892915f122.jpeg?auto=format&fit=max',
+					988646:
+						'https://static.camp-fire.jp/uploads/project_version/image/1668910/1f4785f7-2cdd-4257-88b6-55a7733978e8.jpeg?auto=format&fit=max',
+					990003:
+						'https://static.camp-fire.jp/uploads/project_version/image/1667792/a3bfcb17-bc75-4f15-95ac-d4d6c124b9f2.jpeg?auto=format&fit=max'
+				};
+				const logos = {
+					dresscode: '../../static/gpLogo/dresscode.jpg',
+					ilife: '../../static/gpLogo/ilife.jpg',
+					adamth: '../../static/gpLogo/adamth.jpg',
+					parasai: '../../static/gpLogo/parasai.jpg',
+					tenrin: '../../static/gpLogo/tenrin.jpg'
+				};
+				const records = [
+					['百宮みも', 'ドレスコード', 'dresscode', 2026, 5505130, 194, 988646],
+					['小熊まむ', 'iLiFE!', 'ilife', 2026, 18901123, 1145, 990003],
+					['三木零', 'AdamLilith', 'adamth', 2026, 3624030, 89, 988595],
+					['心花りり', 'iLiFE! / GILTY×GILTY', 'ilife', 2025, 12020519, 363, 850343],
+					['あいす', 'iLiFE! / i-COL', 'ilife', 2025, 11965123, 543, 806829],
+					['のもあちゃちゃ', 'TENRIN', 'tenrin', 2023, 1636107, 89, 691823],
+					['東雲リア、藤川笑茉', 'パラレルサイダー', 'parasai', 2023, 155500, 22, 647469]
+				].map(([name, group, logo, year, total, count, id], index) => ({
+					name,
+					group,
+					logo,
+					year,
+					total,
+					count,
+					id,
+					index,
+					values: [total, total / count, count]
+				}));
+				const names = ['総支援額', '平均支援額', '支援者数'];
+				const short = ['総額', '平均', '人数'];
+				const fmt = (v) => v.toLocaleString('ja-JP');
+				const arrow = (dir) => (dir === 1 ? '↑' : '↓');
+				const ext =
+					'<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9 2h5v5m0-5L7 9M6 3H2v11h11v-4"/></svg>';
+				for (const row of records) {
+					row.points = row.values.map((v, i) => {
+						const below = records.filter((r) => r.values[i] < v).length;
+						const tied = records.filter((r) => r.values[i] === v).length;
+						return (100 * (below + (tied - 1) / 2)) / (records.length - 1);
+					});
+					const tr = document.createElement('tr');
+					const type = row.name.includes('、') ? '合同生誕祭' : '生誕祭';
+					const label = row.name
+						.split('、')
+						.map((n, i, a) => '<span>' + n + (i === a.length - 1 ? ext : '、') + '</span>')
+						.join('<wbr>');
+					tr.innerHTML =
+						'<td class="position"></td><th scope="row"><a href="https://camp-fire.jp/projects/' +
+						row.id +
+						'/view" rel="noopener" target="_blank" aria-label="' +
+						row.name +
+						' ' +
+						row.group +
+						' ' +
+						row.year +
+						'年 ' +
+						type +
+						'をCAMPFIREで開く（新しいタブ）"><img class="brand" alt=""><div class="names"><b>' +
+						label +
+						'</b><small>' +
+						row.group +
+						'</small></div></a></th><td class="money"><div class="main"><span class="score"></span>' +
+						fmt(row.total) +
+						'<small>円</small></div><div class="sub"><span>平均 ' +
+						fmt(Math.round(row.values[1])) +
+						'円</span> / <span>' +
+						fmt(row.count) +
+						'人</span></div></td><td class="when"><small>' +
+						row.year +
+						'年</small>' +
+						type +
+						'</td>';
+					const brand = tr.querySelector('.brand');
+					brand.src = logos[row.logo];
+					brand.onerror = () => brand.remove();
+					if (photos[row.id]) {
+						const bg = document.createElement('img');
+						bg.alt = '';
+						bg.className = 'campaign';
+						bg.referrerPolicy = 'no-referrer';
+						bg.onerror = () => bg.remove();
+						bg.src = photos[row.id];
+						tr.querySelector('.names').prepend(bg);
+					}
+					row.tr = tr;
+				}
+				let keys = [],
+					weights = null,
+					page = 1,
+					draftMode = 'view';
+				const buttons = short.map((label, i) => {
+					const metric = document.createElement('span');
+					metric.className = 'metric';
+					metric.textContent = label;
+					const b = document.createElement('button');
+					metric.append(b);
+					get('buttons').append(metric);
+					b.onclick = () => {
+						const prev = keys.find((k) => k.i === i);
+						const next = prev?.dir === 1 ? null : { i, dir: prev ? -prev.dir : -1 };
+						keys = next ? [next] : [];
+						weights = null;
+						closePanel();
+						draw();
+					};
+					return b;
+				});
+				function draw(targetPage = 1) {
+					const rows = records.slice();
+					const sum = weights?.reduce((a, b) => a + b, 0);
+					const score = (r) => r.points.reduce((v, p, i) => v + p * weights[i], 0) / sum;
+					rows.sort((a, b) => {
+						if (weights) {
+							const difference = score(b) - score(a);
+							return Math.abs(difference) < 1e-9 ? a.index - b.index : difference;
+						}
+						for (const { i, dir } of keys)
+							if (a.values[i] !== b.values[i]) return dir * (a.values[i] - b.values[i]);
+						return a.index - b.index;
+					});
+					buttons.forEach((b, i) => {
+						const pos = keys.findIndex((k) => k.i === i);
+						const symbol =
+							pos < 0
+								? '<path d="M8 10l4-6 4 6ZM8 14l4 6 4-6Z"/>'
+								: '<path fill="currentColor" transform="rotate(' +
+									(keys[pos].dir === 1 ? 180 : 0) +
+									' 12 12)" d="M6 8h12l-6 8Z"/>';
+						b.innerHTML =
+							'<svg viewBox="0 0 24 24" aria-hidden="true">' +
+							symbol +
+							'</svg>' +
+							(pos >= 0 && keys.length > 1
+								? '<sup aria-hidden="true">' + (pos + 1) + '</sup>'
+								: '');
+						b.setAttribute('aria-pressed', String(pos >= 0));
+						b.setAttribute(
+							'aria-label',
+							names[i] +
+								(pos >= 0
+									? ' 第' + (pos + 1) + '優先 ' + (keys[pos].dir === 1 ? '昇順' : '降順')
+									: 'で並べ替え')
+						);
+					});
+					const size = Number(get('size').value);
+					const pages = Math.ceil(rows.length / size);
+					page = Math.min(pages, Math.max(1, targetPage));
+					const start = (page - 1) * size;
+					get('pages').hidden = pages <= 1;
+					get('page').textContent = page + ' / ' + pages;
+					get('prev').disabled = page === 1;
+					get('next').disabled = page === pages;
+					get('body').replaceChildren();
+					for (const [index, r] of rows.slice(start, start + size).entries()) {
+						const position = start + index + 1;
+						r.tr.querySelector('.position').textContent = position;
+						r.tr.classList.toggle('even', position % 2 === 0);
+						r.tr.querySelector('.score').textContent = weights ? score(r).toFixed(1) + '点' : '';
+						r.tr
+							.querySelectorAll('.main,.sub>span')
+							.forEach((el, i) => el.classList.toggle('active', i === keys[0]?.i));
+						get('body').append(r.tr);
+					}
+					get('status').textContent = weights
+						? '加重スコア ↓　' + short.map((n, i) => n + ' ' + weights[i]).join(' : ')
+						: keys.map((k) => names[k.i] + arrow(k.dir)).join(' → ') || '掲載順';
+					get('clear').disabled = !keys.length && !weights;
+				}
+				get('size').onchange = () => draw();
+				get('prev').onclick = () => draw(page - 1);
+				get('next').onclick = () => draw(page + 1);
+				const levelFields = names.map((name, i) => {
+					const line = document.createElement('div');
+					line.className = 'levels';
+					line.innerHTML =
+						'<span>第' +
+						(i + 1) +
+						'優先</span><select aria-label="第' +
+						(i + 1) +
+						'優先の指標"></select><select aria-label="第' +
+						(i + 1) +
+						'優先の順序"><option value="-1">降順 ↓</option><option value="1">昇順 ↑</option></select>';
+					const [metric, dir] = line.querySelectorAll('select');
+					if (i > 0) metric.add(new Option('なし', ''));
+					names.forEach((n, j) => metric.add(new Option(n, j)));
+					metric.onchange = validate;
+					get('priority').append(line);
+					return { metric, dir };
+				});
+				const sliders = names.map((name, i) => {
+					const label = document.createElement('label');
+					label.className = 'weight';
+					label.innerHTML =
+						'<span>' +
+						name +
+						'</span><input type="range" min="0" max="100" step="5"><output></output>';
+					const input = label.querySelector('input');
+					input.oninput = validate;
+					get('ranges').append(label);
+					return input;
+				});
+				function draftKeys() {
+					return levelFields
+						.filter((l) => l.metric.value !== '')
+						.map((l) => ({ i: Number(l.metric.value), dir: Number(l.dir.value) }));
+				}
+				function validate() {
+					let problem = '';
+					const mix = draftMode === 'mix';
+					sliders.forEach((s) => (s.nextElementSibling.textContent = s.value));
+					for (const field of levelFields) field.dir.disabled = field.metric.value === '';
+					const draft = draftKeys();
+					if (mix && sliders.every((s) => +s.value === 0))
+						problem = 'いずれかの重みを指定してください。';
+					if (!mix && new Set(draft.map((k) => k.i)).size !== draft.length)
+						problem = '異なる指標を選んでください。';
+					if (!mix && !levelFields[1].metric.value && levelFields[2].metric.value)
+						problem = '第2優先を指定してください。';
+					get('help').textContent =
+						problem ||
+						(mix
+							? '重みの合計で割るため、合計は100以外でも設定できます。'
+							: '同じ値のときだけ、次の指標で並べ替えます。');
+					get('apply').disabled = !!problem;
+				}
+				function mode(key) {
+					draftMode = key;
+					for (const k of ['view', 'keys', 'mix'])
+						get(k).setAttribute('aria-pressed', String(k === key));
+					get('display').hidden = key !== 'view';
+					get('priority').hidden = key !== 'keys';
+					get('weights').hidden = key !== 'mix';
+					get('actions').hidden = key === 'view';
+					validate();
+				}
+				function closePanel() {
+					get('advanced').hidden = true;
+					get('more').setAttribute('aria-expanded', 'false');
+				}
+				get('more').onclick = () => {
+					if (!get('advanced').hidden) return closePanel();
+					const selected = keys.length
+						? keys
+						: [
+								{ i: 2, dir: -1 },
+								{ i: 1, dir: -1 }
+							];
+					levelFields.forEach(({ metric, dir }, i) => {
+						metric.value = selected[i]?.i ?? '';
+						dir.value = selected[i]?.dir ?? -1;
+					});
+					sliders.forEach((s, i) => (s.value = (weights || [0, 50, 50])[i]));
+					get('advanced').hidden = false;
+					get('more').setAttribute('aria-expanded', 'true');
+					mode('view');
+					get(draftMode).focus({ preventScroll: true });
+				};
+				get('close').onclick = () => {
+					closePanel();
+					get('more').focus({ preventScroll: true });
+				};
+				get('advanced').onkeydown = (e) => {
+					if (e.key === 'Escape') get('close').click();
+				};
+				for (const k of ['view', 'keys', 'mix']) get(k).onclick = () => mode(k);
+				get('apply').onclick = () => {
+					if (draftMode === 'mix') {
+						weights = sliders.map((s) => Number(s.value));
+						keys = [];
+					} else {
+						weights = null;
+						keys = draftKeys();
+					}
+					draw();
+					get('close').click();
+				};
+				get('clear').onclick = () => {
+					keys = [];
+					weights = null;
+					closePanel();
+					draw();
+				};
+				const showPhotos = Object.keys(photos).length > 0;
+				get('photo-option').hidden = !showPhotos;
+				get('photo').checked = showPhotos;
+				function appearance() {
+					get('body').classList.toggle('striped', get('bands').checked);
+					for (const { tr } of records) {
+						const logo = tr.querySelector('.brand');
+						const photo = tr.querySelector('.campaign');
+						if (logo) logo.hidden = !get('logo').checked;
+						if (photo) photo.hidden = !get('photo').checked;
+					}
+					get('plain').setAttribute(
+						'aria-pressed',
+						String(!get('logo').checked && !get('photo').checked)
+					);
+				}
+				get('plain').onclick = () => {
+					const on = get('plain').getAttribute('aria-pressed') === 'true';
+					get('photo').checked = on && showPhotos;
+					get('logo').checked = on;
+					appearance();
+				};
+				get('bands').onchange = get('logo').onchange = get('photo').onchange = appearance;
+				draw();
+				appearance();
+				root
+					.querySelectorAll('button,select,a,.display label')
+					.forEach((el) => el.classList.add('cursor-interaction'));
+			})();
+		</script>
+	</body>
+</html>

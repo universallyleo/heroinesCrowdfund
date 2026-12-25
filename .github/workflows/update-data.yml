@@ -42,8 +42,11 @@ jobs:
       commit_sha: ${{ steps.apply.outputs.commit_sha }}
     env:
       AGENCY: ${{ inputs.agency }}
-      OUTPUT_DIR: ${{ runner.temp }}/scrape-${{ inputs.agency }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Initialize staging directory
+        run: |
+          echo "OUTPUT_DIR=$RUNNER_TEMP/scrape-$AGENCY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
       - name: Checkout main
         uses: actions/checkout@v6
         with:

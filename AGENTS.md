@@ -20,6 +20,11 @@ database service, runtime data API, or LLM integration.
   feature name; update links and its internal status instead of keeping duplicate copies.
 - A finalized spec records the design, not permission to implement. Respect any separate
   user confirmation requirement, and keep proposed behavior distinct from current behavior.
+- Finalized designs awaiting implementation are the
+  [responsive catalogue and data table](docs/specs/2026-12-24-spec-responsive_catalogue.md)
+  and [project data architecture](docs/specs/2026-12-25-spec-project_data_architecture.md).
+  They define the organizer's final goal, milestone delivery and the replacement table.
+  The stack and data flow below describe the current app.
 - The implemented `multiple_agency` design is
   [2026-09-10-implemented-multiple_agency.md](docs/specs/2026-09-10-implemented-multiple_agency.md).
   Implementation was explicitly authorized on 2026-11-15, including MAD’S iNK onboarding.
