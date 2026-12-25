@@ -51,6 +51,7 @@ When maintaining independent sessions for agencies, keep one reactive
 on agency changes. Its `year` and `type` properties are the applied event
 filters. The parent can update them to keep other filtering controls synchronized.
 The state is session-only and is not persisted automatically.
+The `pageSize` field is a number or `'all'` for every matching project.
 
 The optional milestone loader returns `null` when no detail file is available,
 or an object with matching agency and project IDs.

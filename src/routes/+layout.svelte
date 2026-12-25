@@ -30,10 +30,25 @@
 		--tb-border-color: #e6e6e6;
 	}
 
+	:global(html[data-theme='dark']) {
+		color-scheme: dark;
+		--bg: #141b25;
+		--panel: #202b3b;
+		--border: #43536a;
+		--border-strong: #586b83;
+		--text: #edf3fb;
+		--muted: #b7c6d9;
+		--accent: #9bc3ff;
+		--weak-hilight: #26384d;
+		--bg-emph: #2d3d51;
+		--bg-emph2: #34465d;
+		--tb-border-color: #43536a;
+	}
+
 	* {
 		box-sizing: border-box;
 	}
-	body {
+	:global(body) {
 		margin: 0;
 		font-family: var(--font-body);
 		background: var(--bg);

@@ -5,7 +5,7 @@
 	import ProjectDataTable from './ProjectDataTable.svelte';
 	import ProjectSelector from './ProjectSelector.svelte';
 
-	let { view, agencyId, settings = $bindable() } = $props();
+	let { view, agencyId, settings = $bindable(), darkMode = $bindable(false) } = $props();
 	let filterOpen = $state(false);
 	let tableRows = $derived(
 		filterAgencyRows(view.processedData, { ...settings.applied, year: '', type: '' })
@@ -59,6 +59,7 @@
 		eventRows={view.processedData}
 		{agencyId}
 		{logos}
+		bind:darkMode
 		bind:tableState={settings}
 		onEventApply={(year, type) => applyEventFilters(settings, year, type)}
 	/>

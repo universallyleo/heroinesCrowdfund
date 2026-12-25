@@ -5,6 +5,7 @@ from pathlib import Path
 
 import requests
 from test_agency_config import setup_repo, write
+from milestones import parse_candidates
 
 from scraper import (
     HttpFetcher,
@@ -91,6 +92,24 @@ PROJECT_PAGE = """
 
 
 class ScraperParsingTests(unittest.TestCase):
+    def test_milestone_candidates_preserve_japanese_and_use_thousand_yen(self):
+        html = '''<div class="fr-view"><p>達成金額 達成ゴール</p>
+          <p>¥100,000〜生誕開催決定！<b>フラワースタンド設置</b></p>
+          <p>¥1,234〜衣装制作</p><p>¥1,234以上ご支援いただいた場合は</p></div>'''
+        result = parse_candidates(html, "42")
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["finalGoalThousandYen"], 1.234)
+        self.assertEqual(result["milestones"], [
+            {"amountThousandYen": 100, "unlock": "生誕開催決定！フラワースタンド設置"},
+            {"amountThousandYen": 1.234, "unlock": "衣装制作"},
+        ])
+
+    def test_milestone_candidate_conflicting_closing_goal_requires_review(self):
+        html = '<div class="fr-view"><p>達成金額 達成ゴール</p><p>¥100,000〜衣装制作</p><p>¥200,000以上</p></div>'
+        result = parse_candidates(html, "42")
+        self.assertIsNone(result["finalGoalThousandYen"])
+        self.assertTrue(any("differs" in warning for warning in result["warnings"]))
+
     def test_parse_subject_supports_bracket_variants_and_joint_members(self):
         self.assertEqual(
             parse_subject("iLiFE!／＜向日えな＞生誕祭応援プロジェクト"),
@@ -286,6 +305,11 @@ class ScraperParsingTests(unittest.TestCase):
                 (output / "candidate_database.json").read_text(encoding="utf-8")
             )
             self.assertEqual(candidate_database[0]["url"], "https://camp-fire.jp/projects/199/view")
+            candidates = json.loads((output / "candidate_milestones.json").read_text(encoding="utf-8"))
+            self.assertEqual(candidates["agencyId"], "heroines")
+            self.assertEqual(candidates["projects"][0]["projectId"], "199")
+            self.assertEqual(candidates["projects"][0]["status"], "review_required")
+            self.assertNotIn("milestones", candidate_database[0])
 
     def test_run_pipeline_retries_pending_project_even_when_listing_does_not_reach_it(self):
         with tempfile.TemporaryDirectory() as temp_dir:

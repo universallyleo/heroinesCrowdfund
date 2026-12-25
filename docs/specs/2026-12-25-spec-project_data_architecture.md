@@ -95,8 +95,11 @@ workflow environment. GitHub Pages serves the app and public static files.
 There is no visitor-facing Worker, database connection or runtime API.
 
 The logical key for a milestone is agency, project ID and position in the organizer’s
-list. Store an integer threshold in yen and a nonempty plain-text Japanese description
-of the unlock. Preserve tied amounts in source order. Technical keys and revision
+list. Store the threshold as a number in thousands of yen and retain the source's
+plain-text Japanese description of the unlock. Preserve tied amounts in source order.
+When an amount is not divisible by 1,000, preserve its fractional thousand-yen value.
+Convert reviewed final-goal candidates to whole yen for the snapshot's `finalGoalYen`.
+Technical keys and revision
 metadata can be stored alongside those fields. The table schema and export tooling
 are implementation choices.
 
@@ -109,14 +112,14 @@ illustrative data to show the complete file shape.
 	"agencyId": "heroines",
 	"projectId": "123456",
 	"milestones": [
-		{ "amountYen": 100000, "unlock": "イベント開催" },
-		{ "amountYen": 500000, "unlock": "オリジナル衣装制作" }
+		{ "amountThousandYen": 100, "unlock": "イベント開催" },
+		{ "amountThousandYen": 500, "unlock": "オリジナル衣装制作" }
 	]
 }
 ```
 
 Array order carries the position. Validate the schema, agency, project ID, positive
-integer yen amounts and nonempty text. Keep internal notes and source HTML out of
+amounts that represent whole yen, and nonempty text. Keep internal notes and source HTML out of
 the public files. An uncollected list has no published file. A missing file that
 the release advertised is a loading error.
 

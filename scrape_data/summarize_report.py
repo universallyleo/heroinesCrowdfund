@@ -7,7 +7,8 @@ from pathlib import Path
 def summary(report):
     lines = [f"## {report['agencyId']} scrape: {report['outcome']}",
              f"New projects staged: {len(report.get('newProjectIds', []))}",
-             "Staged changes require a successful apply/push before they are published."]
+             "Staged changes require a successful apply/push before they are published.",
+             "Review candidate_milestones.json in the artifact; milestone candidates are not published automatically."]
     if report.get('fatalError'):
         lines.append(f"- Fatal: {report['fatalError']}")
     for id, source in report.get('sources', {}).items():

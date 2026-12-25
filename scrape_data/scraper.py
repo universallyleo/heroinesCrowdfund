@@ -20,6 +20,7 @@ import requests
 from bs4 import BeautifulSoup
 from agency_config import (PATH_KEYS, REGISTRY_PATH, fingerprint, read_json, resolve_agency,
                            normalize_progress, validate_metadata, validate_records)
+from milestones import parse_candidates as parse_milestone_candidates
 
 
 LISTING_URL = "https://camp-fire.jp/profile/heroines/projects/post"
@@ -463,14 +464,20 @@ def run_pipeline(
             entry = pending[id]
             candidates.setdefault(id, ProjectSummary(id, entry["url"], entry.get("title", ""), entry.get("description", ""), entry["status"]))
         new_records = []
+        milestone_candidates = []
         for id in sorted(candidates, key=int, reverse=True):
             summary = candidates[id]
             source_ids = pending[id]["sourceIds"]
             attempted_at = utc_now()
             try:
-                record = parse_project_page(fetch_text(summary.url), summary.url, summary.description, details_parser=details_parser)
+                html = fetch_text(summary.url)
+                record = parse_project_page(html, summary.url, summary.description, details_parser=details_parser)
                 validate_records([record])
                 new_records.append(record)
+                try:
+                    milestone_candidates.append(parse_milestone_candidates(html, id))
+                except Exception as exc:
+                    report["warnings"].append(f"{id}: milestone extraction failed: {exc}")
                 pending.pop(id, None)
                 successes += 1
             except ProjectNotFinished:
@@ -506,6 +513,9 @@ def run_pipeline(
         _write_json(output_dir / "candidate_database.json", merged)
         _write_json(output_dir / "candidate_metadata.json", candidate_metadata)
         _write_json(output_dir / "candidate_progress.json", progress)
+        _write_json(output_dir / "candidate_milestones.json", {
+            "agencyId": agency_id, "projects": milestone_candidates,
+        })
     except Exception as exc:
         report.update(outcome="failed", fatalError=str(exc), databaseChanged=False, metadataChanged=False, progressChanged=False)
     _write_json(output_dir / "run_report.json", report)

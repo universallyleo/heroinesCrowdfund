@@ -8,6 +8,13 @@
 	import { processAgencyData } from '$lib/procData.js';
 	import { createAgencyState } from '$lib/agencyState.js';
 	let selectedId = $state(defaultAgencyId);
+	let darkMode = $state(false);
+	$effect(() => {
+		document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
+		return () => {
+			delete document.documentElement.dataset.theme;
+		};
+	});
 	let selected = $derived(agencies.find((agency) => agency.id === selectedId));
 	let result = $state({ status: 'loading' });
 	let sessions = $state({});
@@ -22,7 +29,13 @@
 	$effect(() => {
 		if (!configurationError) load(selectedId);
 	});
-	let title = $derived(selected ? `${selected.label} クラファ記録` : 'クラファ記録');
+	let title = $derived(
+		selectedId === 'heroines'
+			? 'HEROINESクラファ記録'
+			: selected
+				? `${selected.label} クラファ記録`
+				: 'クラファ記録'
+	);
 	const structuredData = JSON.stringify({
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
@@ -72,6 +85,7 @@
 			{#key result.agencyId}<AgencyProjects
 					view={result.data}
 					agencyId={result.agencyId}
+					bind:darkMode
 					bind:settings={sessions[result.agencyId]}
 				/>{/key}
 		{/if}

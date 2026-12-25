@@ -101,6 +101,7 @@ database service, runtime data API, or LLM integration.
 | `src/lib/ProjectOverview.svelte`                          | Unused view-switch placeholder.                                              |
 | `src/lib/assets/`, `static/`                              | Imported images/icons and static-file directory.                             |
 | `scrape_data/scraper.py`                                  | Automated listing discovery, project parsing, validation, and staged output. |
+| `scrape_data/milestones.py`                               | Review-only milestone extraction from project descriptions, in thousand yen. |
 | `scrape_data/apply_update.py`                             | Applies staged files, creates backups, commits, and pushes database updates. |
 | `scrape_data/scrape_progress.json`                        | Committed checkpoint and pending-project state.                              |
 | `scrape_data/test_*.py`                                   | Scraper and update-application tests run by the GitHub Action.               |
@@ -121,7 +122,10 @@ database service, runtime data API, or LLM integration.
    Total operational failure stages no applicable update. Partial reports remain applicable.
 3. Stage database, metadata, progress, and report in a temporary directory. Reports include agency,
    source outcomes, source/registry fingerprints, and content-change flags. Scraping never directly
-   changes committed data. All diagnostics stay in GitHub, not the SPA.
+   changes committed data. New project pages also produce `candidate_milestones.json` with
+   original Japanese descriptions and amounts in thousand yen, for manual review only. These
+   candidates are not applied or published; existing records are not backfilled. All diagnostics
+   stay in GitHub, not the SPA.
 4. `apply_update.py --agency <id>` validates all candidates, identities, fingerprints, and semantic
    change flags before writes. Changed records create an exact database/metadata backup pair under
    `src/lib/data/old/<agency>/backup_at_<UTC>_run<id>_attempt<attempt>{,.metadata}.json`.
