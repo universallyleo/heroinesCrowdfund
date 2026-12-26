@@ -15,9 +15,9 @@ GENERAL_WARNING = 'Review every amount and description against the project page 
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    review = ['# マイルストーン候補の要確認一覧', '',
-              '候補は未公開の参考データです。記載した項目は元ページを確認してください。',
-              '確認済み修正は reviewed-corrections.json に保存しています。', '']
+    review = ['# 最終目標額の抽出結果', '',
+              '金額や見出しに関する警告を集計します。達成内容の確認は別途行います。',
+              '確認済み修正は [reviewed-corrections.json](reviewed-corrections.json) に保存しています。', '']
     for agency in ('heroines', 'madsink'):
         source = INPUT / f'{agency}.json'
         if not source.exists():
@@ -25,14 +25,21 @@ def main():
         data = json.loads(source.read_text(encoding='utf-8'))
         goals = {}
         unresolved = []
+        excluded = []
+        confirmed = []
         for project in data['projects']:
             amount = project.get('finalGoalThousandYen')
+            warnings = [w for w in project.get('warnings', []) if w != GENERAL_WARNING]
+            if project.get('fetchStatus') == 'failed' and agency == 'heroines' and project['projectId'] in ('979262', '956389'):
+                excluded.append(project)
+                continue
+            if warnings and project.get('userConfirmedFinalGoal') and all(
+                    w.startswith('Milestone section inferred') for w in warnings):
+                confirmed.append(project)
+                warnings = []
             if (project.get('fetchStatus') != 'ok' or amount is None or
-                not project.get('finalGoalSourceText') or project.get('warnings') != [GENERAL_WARNING]):
+                not project.get('finalGoalSourceText') or warnings):
                 unresolved.append(project)
-            if (project.get('fetchStatus') != 'ok' or amount is None or
-                not project.get('finalGoalSourceText') or
-                (project.get('warnings') != [GENERAL_WARNING] and not project.get('userConfirmedFinalGoal'))):
                 continue
             yen = Decimal(str(amount)) * 1000
             if yen > 0 and yen == yen.to_integral_value():
@@ -40,7 +47,13 @@ def main():
         (OUTPUT / f'{agency}.json').write_text(
             json.dumps(goals, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         print(f'{agency}: {len(goals)} preview goals')
-        review.extend([f'## {agency} ({len(unresolved)}件)', ''])
+        review.extend([f'## {agency}（目標額 {len(goals)} 件、要確認 {len(unresolved)} 件）', ''])
+        for project in excluded:
+            review.append(f"- [{project['projectId']}]({project['sourceUrl']}) はページ削除のため移行対象外。目標額は不明。")
+        for project in confirmed:
+            review.append(f"- [{project['projectId']}]({project['sourceUrl']}) は見出しが異なるため目標額を確認済み（{project['finalGoalThousandYen']:,} 千円）。")
+        if unresolved:
+            review.extend(['', '### 要確認', ''])
         for project in unresolved:
             notes = [w for w in project.get('warnings', []) if w != GENERAL_WARNING]
             if project.get('fetchStatus') != 'ok':

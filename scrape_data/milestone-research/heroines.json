@@ -1661,7 +1661,7 @@
         },
         {
           "amountThousandYen": 7400,
-          "unlock": "生誕イベント本編生配信"
+          "unlock": "生誕イベント本編生配信\n※上記ゴールを達成した場合、総支援額¥2,000,000につき1曲、曲数を追加させていただきます"
         }
       ],
       "warnings": [
@@ -1690,7 +1690,15 @@
       ],
       "finalGoalSourceText": "¥7,400,000~以上達成した場合舞台装飾やソロ曲MV等のアップグレードへ使用させていただきます。",
       "sourceUrl": "https://camp-fire.jp/projects/970161/view",
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "reviewedCorrections": [
+        {
+          "kind": "finalUnlockNote",
+          "sourceLine": "※上記ゴールを達成した場合、総支援額¥2,000,000につき1曲、曲数を追加させていただきます",
+          "amountThousandYen": 7400,
+          "confirmedBy": "user"
+        }
+      ]
     },
     {
       "projectId": "969298",
@@ -7417,10 +7425,6 @@
         {
           "amountThousandYen": 2700,
           "unlock": "生誕オリジナルソロ曲MV制作"
-        },
-        {
-          "amountThousandYen": 2700,
-          "unlock": "ご支援金額に応じてソロ曲MVをアップグレードさせていただきます。"
         }
       ],
       "warnings": [
@@ -7438,10 +7442,19 @@
         "¥2,700,000 　生誕オリジナルソロ曲MV制作",
         "¥2,700,000～ご支援金額に応じてソロ曲MVをアップグレードさせていただきます。"
       ],
-      "finalGoalReason": "highest_listed_achievement",
+      "finalGoalReason": "user_confirmed_goal",
       "finalGoalSourceText": "¥2,700,000～ご支援金額に応じてソロ曲MVをアップグレードさせていただきます。",
       "sourceUrl": "https://camp-fire.jp/projects/892151/view",
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "userConfirmedFinalGoal": true,
+      "reviewedCorrections": [
+        {
+          "kind": "finalGoal",
+          "sourceLine": "¥2,700,000～ご支援金額に応じてソロ曲MVをアップグレードさせていただきます。",
+          "amountThousandYen": 2700,
+          "confirmedBy": "user"
+        }
+      ]
     },
     {
       "projectId": "892061",
@@ -9464,7 +9477,7 @@
         },
         {
           "amountThousandYen": 5300,
-          "unlock": "ソロ曲MV作成"
+          "unlock": "ソロ曲MV作成\n※上記ゴールを達成した場合、総支援額¥1,000,000につき1曲、曲数を追加させていただきます"
         }
       ],
       "warnings": [
@@ -9492,7 +9505,15 @@
       ],
       "finalGoalSourceText": "¥5,300,000~以上達成した場合舞台装飾やソロ曲MV等のアップグレードへ使用させていただきます",
       "sourceUrl": "https://camp-fire.jp/projects/865332/view",
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "reviewedCorrections": [
+        {
+          "kind": "finalUnlockNote",
+          "sourceLine": "※上記ゴールを達成した場合、総支援額¥1,000,000につき1曲、曲数を追加させていただきます",
+          "amountThousandYen": 5300,
+          "confirmedBy": "user"
+        }
+      ]
     },
     {
       "projectId": "864694",
