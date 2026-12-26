@@ -1,0 +1,45 @@
+name: Check D1 connection
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/integrate-project-table]
+    paths: ['.github/workflows/check-d1.yml']
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify both keys and count milestones without changing data
+        env:
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+          WRITE_TOKEN: ${{ secrets.CLOUDFLARE_D1_WRITE_TOKEN }}
+        shell: bash
+        run: |
+          : "${ACCOUNT:?Missing CLOUDFLARE_ACCOUNT_ID}"
+          : "${DATABASE:?Missing CLOUDFLARE_D1_DATABASE_ID}"
+          : "${READ_TOKEN:?Missing CLOUDFLARE_D1_READ_TOKEN}"
+          : "${WRITE_TOKEN:?Missing CLOUDFLARE_D1_WRITE_TOKEN}"
+          if [[ "$READ_TOKEN" == "$WRITE_TOKEN" ]]; then
+            echo "::error::The two D1 secrets contain the same key."
+            exit 1
+          fi
+
+          url="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/d1/database/$DATABASE"
+          for key in READ_TOKEN WRITE_TOKEN; do
+            echo "Checking $key against idol-crowdfund"
+            curl -fsS --max-time 30 -H "Authorization: Bearer ${!key}" "$url" |
+              jq -e '.success and .result.name == "idol-crowdfund"' > /dev/null
+          done
+
+          echo "Checking the six milestone columns and counting rows"
+          count=$(curl -fsS --max-time 30 -H "Authorization: Bearer $READ_TOKEN" \
+            -H 'Content-Type: application/json' \
+            --data '{"sql":"SELECT COUNT(*) AS total FROM (SELECT agency_id, project_id, revision, position, amount_thousand_yen, unlock FROM milestones)"}' \
+            "$url/query" | jq -er 'select(.success and .result[0].success) | .result[0].results[0].total | numbers')
+          echo "idol-crowdfund: both keys accepted. Milestone rows: $count. No writes attempted." | tee -a "$GITHUB_STEP_SUMMARY"
