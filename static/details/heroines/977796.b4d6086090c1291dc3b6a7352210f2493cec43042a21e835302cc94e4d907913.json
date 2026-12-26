@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "977796",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催決定！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 1700,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2300,
+      "unlock": "生誕オリジナルソロ楽曲制作"
+    },
+    {
+      "amountThousandYen": 2500,
+      "unlock": "フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 2800,
+      "unlock": "生誕オリジナルSE制作"
+    },
+    {
+      "amountThousandYen": 3800,
+      "unlock": "舞台装飾アップグレード①"
+    },
+    {
+      "amountThousandYen": 4000,
+      "unlock": "生誕楽曲サブスク配信（2025年生誕曲を含む）"
+    },
+    {
+      "amountThousandYen": 5000,
+      "unlock": "舞台装飾アップグレード②"
+    },
+    {
+      "amountThousandYen": 5300,
+      "unlock": "広告掲載"
+    },
+    {
+      "amountThousandYen": 6300,
+      "unlock": "オリジナルソロ楽曲MV制作"
+    },
+    {
+      "amountThousandYen": 6600,
+      "unlock": "こあいオリジナルLINEスタンプリリース"
+    },
+    {
+      "amountThousandYen": 7600,
+      "unlock": "グループ楽曲制作"
+    },
+    {
+      "amountThousandYen": 8600,
+      "unlock": "舞台装飾アップグレード③"
+    }
+  ]
+}

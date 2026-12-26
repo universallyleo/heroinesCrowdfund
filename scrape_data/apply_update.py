@@ -158,16 +158,36 @@ def main() -> int:
     report = json.loads((args.output_dir / "run_report.json").read_text(encoding="utf-8"))
     result = apply_staged_files(report, args.output_dir, args.agency, args.repo_root,
                                args.backup_stamp, args.run_id, args.attempt)
+    reviewed_changes = []
+    if args.publish:
+        from reviewed_milestone_updates import apply_reviewed
+        reviewed_changes = apply_reviewed(args.agency, args.repo_root)
+    if reviewed_changes and not result['backup']:
+        agency = resolve_agency(args.agency, args.repo_root)
+        backup_root = args.repo_root / agency['backupRoot']
+        backup_root.mkdir(parents=True, exist_ok=True)
+        stem = f'backup_at_{args.backup_stamp}_run{args.run_id}_attempt{args.attempt}'
+        for source, suffix in ((agency['databasePath'], '.json'), (agency['metadataPath'], '.metadata.json')):
+            destination = backup_root / (stem + suffix)
+            original = subprocess.check_output(['git', 'show', f'HEAD:{source}'], cwd=args.repo_root)
+            with destination.open('xb') as output:
+                output.write(original)
+            result['changed_paths'].append(str(destination))
+            if suffix == '.json':
+                result['backup'] = str(destination)
+            else:
+                result['metadata_backup'] = str(destination)
+    result['changed_paths'] = list(dict.fromkeys(result['changed_paths'] + reviewed_changes))
     commit_sha = None
     if args.publish and result['changed_paths']:
         agency = resolve_agency(args.agency, args.repo_root)
         commit_sha = commit_and_push(args.repo_root, Path(agency['databasePath']), Path(agency['progressPath']),
                                     result['backup'], f"data: update {args.agency} crowdfunding snapshot/progress",
                                     extra_paths=result['changed_paths'])
-    outputs = {"database_changed": str(report['databaseChanged']).lower(),
-               "metadata_changed": str(report['metadataChanged']).lower(),
+    outputs = {"database_changed": str(report['databaseChanged'] or bool(reviewed_changes)).lower(),
+               "metadata_changed": str(report['metadataChanged'] or bool(reviewed_changes)).lower(),
                "progress_changed": str(report['progressChanged']).lower(),
-               "public_data_changed": str(report['databaseChanged'] or report['metadataChanged']).lower(),
+               "public_data_changed": str(report['databaseChanged'] or report['metadataChanged'] or bool(reviewed_changes)).lower(),
                "commit_sha": commit_sha}
     _write_github_output(args.github_output, outputs)
     print(json.dumps({**result, **outputs}, ensure_ascii=False, indent=2))

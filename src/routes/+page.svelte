@@ -9,6 +9,8 @@
 	import { createAgencyState } from '$lib/agencyState.js';
 	let selectedId = $state(defaultAgencyId);
 	let darkMode = $state(false);
+	let mobileLayout = $state('ranking');
+	let lastMobileLayout = $state('ranking');
 	$effect(() => {
 		document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
 		return () => {
@@ -58,7 +60,7 @@
 	{#if configurationError}<p role="alert">データ設定を読み込めませんでした。</p>
 		<button onclick={() => window.location.reload()}>ページを再読み込み</button>{:else}
 		<header>
-			<h1>{title}</h1>
+			<div class="heading"><h1>{title}</h1><small>データ最終更新：{formatUpdateDate(selected.metadata.updatedAt)}</small></div>
 			<label class="agency-select"
 				>事務所<select bind:value={selectedId}
 					>{#each agencies as agency}<option value={agency.id}>{agency.label}</option
@@ -86,6 +88,8 @@
 					view={result.data}
 					agencyId={result.agencyId}
 					bind:darkMode
+					bind:mobileLayout
+					bind:lastMobileLayout
 					bind:settings={sessions[result.agencyId]}
 				/>{/key}
 		{/if}
@@ -145,6 +149,7 @@
 		line-height: 1.2;
 		overflow-wrap: anywhere;
 	}
+	.heading small { display:none; }
 	.agency-select {
 		display: flex;
 		align-items: center;
@@ -191,6 +196,7 @@
 		margin-top: 0.5em;
 	}
 	@media (max-width: 499px) {
+		.heading small { display:block; font-size:0.75rem; color:var(--muted); }
 		main {
 			padding: 8px;
 		}

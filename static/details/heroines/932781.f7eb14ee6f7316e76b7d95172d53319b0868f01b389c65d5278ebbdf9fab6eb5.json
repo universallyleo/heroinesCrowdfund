@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "932781",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "- 　生誕開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "- 　生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "- 　舞台装飾"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "-　生誕オリジナルSE制作"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "-　フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "-　舞台装飾アップグレード①"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "-　生誕オリジナルソロ楽曲制作"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "-　フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 2400,
+      "unlock": "-　舞台装飾アップグレード②"
+    },
+    {
+      "amountThousandYen": 2700,
+      "unlock": "-　生誕ポスター広告実施(渋谷エリアを予定しております)"
+    },
+    {
+      "amountThousandYen": 3700,
+      "unlock": "-　生誕オリジナルソロ楽曲MV制作"
+    },
+    {
+      "amountThousandYen": 3900,
+      "unlock": "- 　生誕オリジナルソロ楽曲サブスク配信"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "979274",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "生誕オリジナル前物販衣装"
+    },
+    {
+      "amountThousandYen": 1400,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "生誕オリジナルソロ曲"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "フラスタアップグレード②"
+    },
+    {
+      "amountThousandYen": 2500,
+      "unlock": "生誕オリジナルSE"
+    },
+    {
+      "amountThousandYen": 2700,
+      "unlock": "生誕ソロ曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 2900,
+      "unlock": "フラスタアップグレード③"
+    },
+    {
+      "amountThousandYen": 3200,
+      "unlock": "舞台装飾アップグレード"
+    },
+    {
+      "amountThousandYen": 4200,
+      "unlock": "オリジナルソロ曲MV制作"
+    }
+  ]
+}

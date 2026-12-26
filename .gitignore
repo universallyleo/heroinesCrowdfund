@@ -26,6 +26,7 @@ notes.md
 # Python test/scraper caches
 __pycache__/
 *.py[cod]
+/scrape_data/milestone-local/
 
 # Local implementation evidence
 .superpowers/

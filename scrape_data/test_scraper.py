@@ -143,6 +143,10 @@ class ScraperParsingTests(unittest.TestCase):
 
     def test_parse_subject_supports_bracket_variants_and_joint_members(self):
         self.assertEqual(
+            parse_subject("twinpale/GILTY×GILTY【蒼井叶】爆誕祭応援プロジェクト"),
+            {"group": "twinpale/GILTY×GILTY", "member": "蒼井叶", "type": "生誕祭"},
+        )
+        self.assertEqual(
             parse_subject("iLiFE!／＜向日えな＞生誕祭応援プロジェクト"),
             {"group": "iLiFE!", "member": "向日えな", "type": "生誕祭"},
         )

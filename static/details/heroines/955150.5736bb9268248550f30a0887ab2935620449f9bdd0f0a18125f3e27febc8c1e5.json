@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "955150",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕決定！フラワースタンド設置！"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1600,
+      "unlock": "生誕オリジナルソロ曲(バグベアプロデュース楽曲)制作"
+    },
+    {
+      "amountThousandYen": 1800,
+      "unlock": "フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 2100,
+      "unlock": "オリジナルSE制作"
+    },
+    {
+      "amountThousandYen": 2300,
+      "unlock": "ソロ曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 2600,
+      "unlock": "渋谷駅ポスター広告掲載！"
+    }
+  ]
+}

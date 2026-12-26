@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "822310",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "卒業横断幕作成"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "卒業衣装制作"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": ".     卒業公演のフラワースタンド"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": ".     スタフラアップグレード①"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": ".     スタフラアップグレード②"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "卒業公演ソロ曲制作"
+    }
+  ]
+}

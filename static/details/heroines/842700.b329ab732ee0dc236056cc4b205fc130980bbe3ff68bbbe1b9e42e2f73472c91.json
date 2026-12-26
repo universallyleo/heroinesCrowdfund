@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "842700",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "公演開催！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "卒業衣装制作"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1400,
+      "unlock": "ステージ装飾"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "卒業ソロ曲制作"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "オリジナルSE制作"
+    }
+  ]
+}

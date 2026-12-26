@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "650001",
+  "milestones": [
+    {
+      "amountThousandYen": 300,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "フラワースタンドアップグレード"
+    }
+  ]
+}

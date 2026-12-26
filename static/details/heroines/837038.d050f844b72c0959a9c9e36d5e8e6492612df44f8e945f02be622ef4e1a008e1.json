@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "837038",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "生誕衣装"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "バンドセット生誕祭"
+    },
+    {
+      "amountThousandYen": 1400,
+      "unlock": "グループオリジナル曲制作"
+    }
+  ]
+}

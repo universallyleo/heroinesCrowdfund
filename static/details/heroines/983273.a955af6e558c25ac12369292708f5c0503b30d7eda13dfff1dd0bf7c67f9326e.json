@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "983273",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "スタンドフラワーアップグレード"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "生誕オリジナルSE作成"
+    }
+  ]
+}

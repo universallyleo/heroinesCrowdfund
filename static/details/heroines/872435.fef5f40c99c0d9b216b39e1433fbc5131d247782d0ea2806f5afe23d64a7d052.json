@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "872435",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "スタンドフラワーアップグレード③"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "スタンドフラワーアップグレード④"
+    },
+    {
+      "amountThousandYen": 1200,
+      "unlock": "生誕衣装制作"
+    }
+  ]
+}

@@ -56,6 +56,8 @@ export function getValue(row, key, metric) {
 			return row.total - rewardTotal(row);
 		case 'goal':
 			return row.finalGoalYen ?? null;
+		case 'goalRate':
+			return row.finalGoalYen > 0 ? row.total / row.finalGoalYen : null;
 		case 'period':
 			return (
 				row.period ??
@@ -71,8 +73,8 @@ export function getValue(row, key, metric) {
 }
 
 export function sortProjects(rows, sort, secondary, metric) {
-	if (!sort) return [...rows];
-	const keys = [sort, ...secondary.filter((entry) => entry.key !== sort.key)];
+	const keys = sort ? [sort, ...secondary.filter((entry) => entry.key !== sort.key)] : secondary;
+	if (!keys.length) return [...rows];
 	const collator = new Intl.Collator('ja');
 	return rows
 		.map((row, index) => ({ row, index }))

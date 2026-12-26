@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "650261",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕祭開催+スタンド花"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "生誕オリジナル曲"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "スタフラアップグレード①"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "スタフラアップグレード②"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "生誕SE制作"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1700,
+      "unlock": "スタフラアップグレード③"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "舞台装飾 アップグレード①"
+    },
+    {
+      "amountThousandYen": 2100,
+      "unlock": "スタフラアップグレード④"
+    },
+    {
+      "amountThousandYen": 2300,
+      "unlock": "舞台装飾アップグレード②"
+    }
+  ]
+}

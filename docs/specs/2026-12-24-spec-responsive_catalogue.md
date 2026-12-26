@@ -76,7 +76,7 @@ same results. Keep the original snapshot immutable.
   unrelated tie-breakers. Show the active order in the footer.
 - Apply and reset return to page 1. Reset clears project filters while retaining page
   size and any valid sort. Preserve the page-size choices 5, 10, 20, 50, 100, 200,
-  300 and 全件（ALL）. 全件 shows every matching project on one page.
+  300 and 全件. 全件 shows every matching project on one page.
   Show the range, total count and page navigation. Clamp invalid pages after changes.
 - Keep the current sort, page, size, filters, metric, hidden prices and expanded project
   IDs separately for each agency during the session. Switching layouts uses the same
@@ -234,7 +234,7 @@ choose whether price arrows rank by the values or their ratios.
   explanation in the header control by default, with an independent toggle. Full width means the highest
   value at that price across all filtered projects before pagination. Always retain
   the number. Omit bars on missing offers.
-- On phones keep the same metric selector and 表示列, with a compact grid of labelled
+- In the mobile プロジェクトカード view keep the same metric selector and 表示列, with a compact grid of labelled
   prices for counts and amounts. Include price, direction, リターン合計, 差額 and year in the sort picker.
 
 ### Ratio display
@@ -315,9 +315,11 @@ A project without a published list still supports 内訳.
 
 ## Phone interaction
 
-Use a single list below the existing 1,000 px desktop breakpoint as a starting point. Use
-the available width to decide when the compact table fits. Keep a single active presentation
-and reuse the same filtered, sorted page across layout changes.
+The [mobile catalogue specification](2026-12-26-spec-mobile_catalogue.md) defines
+the approved layouts and interactions below 960 px. Default to ランキング一覧.
+詳細設定 also offers プロジェクトカード and PC表示 with a warning before forcing
+the desktop table. Keep one active presentation and reuse the same filtered,
+sorted page across layout changes.
 
 - Put クラファ記録 and the selected agency's Japan content date above the full-width 事務所
   selector. Keep the agency in the document title. Retain both heroines/imaginate source links,
@@ -326,14 +328,11 @@ and reuse the same filtered, sorted page across layout changes.
   Default to 掲載順. Offer the desktop sort keys in both directions, including the goal and
   per-price measures. Show applied
   filters under the toolbar. Keep the first complete project visible without scrolling.
-- Lead each card with member and group, with event year and type alongside. Align 総支援額,
-  平均支援額 / 人数, リターン合計, 差額 and 最終目標額 across cards.
-  Preserve full yen amounts, wrap long names and use an em dash for an undefined
-  average or missing goal. Keep the selected reward metric available in the compact
-  grid or segmented bar without requiring a horizontal swipe.
-- The member chevron expands dates, duration, the itemized amounts (単価, 支援数, 小計),
-  both shares, the funding comparison and available milestones in place. Stack figures
-  where needed. The member link opens the CAMPFIRE project.
+- Preserve full yen amounts, wrap long names and use an em dash for an undefined
+  average or missing goal. The ranking list keeps duration and achievement visible.
+  Its subcard adds event information, dates, the proportional bar and reward details.
+- Expand individual projects with the chevron or the current page with 全て開く.
+  Only the external-link icon opens the CAMPFIRE project.
   Give each action at least 44 px of height. Announce expansion and retain keyboard focus.
 - Open 絞り込み in a bottom sheet. Show member, event year and event type first, then numeric minimum
   and maximum in yen with a 1,000円 increment. Convert to the existing thousands-of-yen

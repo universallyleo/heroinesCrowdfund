@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "865918",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1800,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 3100,
+      "unlock": "生誕オリジナルソロ曲"
+    },
+    {
+      "amountThousandYen": 3400,
+      "unlock": "生誕オリジナルSE"
+    },
+    {
+      "amountThousandYen": 3600,
+      "unlock": "スタンドフラワーアップグレード③"
+    },
+    {
+      "amountThousandYen": 4600,
+      "unlock": "生誕オリジナルソロ曲MV制作"
+    },
+    {
+      "amountThousandYen": 4800,
+      "unlock": "ソロ曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 5800,
+      "unlock": "生誕ライブ生配信"
+    }
+  ]
+}

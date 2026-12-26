@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "647471",
+  "milestones": [
+    {
+      "amountThousandYen": 300,
+      "unlock": "フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "フラワースタンドアップグレード"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "金額に応じた、ステージ装飾などをアップグレード"
+    }
+  ]
+}

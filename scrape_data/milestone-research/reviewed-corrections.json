@@ -124,5 +124,29 @@
       "amountThousandYen": 1600,
       "confirmedBy": "user"
     }
+  ],
+  "892151": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥2,700,000～ご支援金額に応じてソロ曲MVをアップグレードさせていただきます。",
+      "amountThousandYen": 2700,
+      "confirmedBy": "user"
+    }
+  ],
+  "970161": [
+    {
+      "kind": "finalUnlockNote",
+      "sourceLine": "※上記ゴールを達成した場合、総支援額¥2,000,000につき1曲、曲数を追加させていただきます",
+      "amountThousandYen": 7400,
+      "confirmedBy": "user"
+    }
+  ],
+  "865332": [
+    {
+      "kind": "finalUnlockNote",
+      "sourceLine": "※上記ゴールを達成した場合、総支援額¥1,000,000につき1曲、曲数を追加させていただきます",
+      "amountThousandYen": 5300,
+      "confirmedBy": "user"
+    }
   ]
 }

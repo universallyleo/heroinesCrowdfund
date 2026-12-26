@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "730902",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "卒業横断幕作成"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "卒業公演の衣装制作"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "卒業公演のフラワースタンド"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "卒業公演ソロ曲制作"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "卒業公演ステージ装飾"
+    },
+    {
+      "amountThousandYen": 3000,
+      "unlock": "卒業公演のLive映像を無料で配信決定！"
+    }
+  ]
+}

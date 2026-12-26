@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "688406",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕祭開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕衣装制作①(夜光性アミューズ)"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "生誕オリジナル曲制作"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "生誕衣装制作②(GILTY×GILTY)"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "キャロラインさん監修舞台装飾"
+    },
+    {
+      "amountThousandYen": 2100,
+      "unlock": "オリジナルSE作成"
+    },
+    {
+      "amountThousandYen": 2300,
+      "unlock": "フラワースタンドアップグレード③"
+    },
+    {
+      "amountThousandYen": 2500,
+      "unlock": "フラワースタンドアップグレード④"
+    }
+  ]
+}

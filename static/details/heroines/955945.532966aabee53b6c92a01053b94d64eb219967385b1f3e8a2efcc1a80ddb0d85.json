@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "955945",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "生誕オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1200,
+      "unlock": "生誕ソロ曲サブスク配信(2024&2025ver.)"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "舞台装飾アップグレード①"
+    },
+    {
+      "amountThousandYen": 1700,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "ぴあの希望ケータリングをメンバー楽屋へお届け！"
+    },
+    {
+      "amountThousandYen": 2900,
+      "unlock": "オリジナルソロ曲2025ver.MV制作"
+    },
+    {
+      "amountThousandYen": 3200,
+      "unlock": "渋谷駅ポスター広告掲載"
+    }
+  ]
+}

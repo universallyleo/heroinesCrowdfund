@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "949968",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "こるね&のんふぃく！特別衣装作成"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1200,
+      "unlock": "i-COL生誕衣装製作"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2400,
+      "unlock": "舞台装飾アップグレード①"
+    },
+    {
+      "amountThousandYen": 2700,
+      "unlock": "生誕オリジナルSE制作"
+    },
+    {
+      "amountThousandYen": 2900,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 3100,
+      "unlock": "スタンドフラワーアップグレード③"
+    },
+    {
+      "amountThousandYen": 3400,
+      "unlock": "こるねオリジナルLINEスタンプリリース決定"
+    },
+    {
+      "amountThousandYen": 3700,
+      "unlock": "こるねオリジナルLINEスタンプ追加リリース"
+    }
+  ]
+}

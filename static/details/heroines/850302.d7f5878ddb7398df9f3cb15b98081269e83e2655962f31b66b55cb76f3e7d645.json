@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "850302",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "水田茉莉作詞！生誕オリジナルソロ曲制作"
+    }
+  ]
+}

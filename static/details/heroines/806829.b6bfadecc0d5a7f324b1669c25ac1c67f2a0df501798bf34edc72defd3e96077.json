@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "806829",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "特別生誕衣装制作（i-COL/iLiFE!）"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "スタフラアップグレード①"
+    },
+    {
+      "amountThousandYen": 1300,
+      "unlock": "生誕オリジナル曲制作"
+    },
+    {
+      "amountThousandYen": 1500,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1700,
+      "unlock": "舞台装飾アップグレード①"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "フォトスポット設置"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "生誕SE制作"
+    },
+    {
+      "amountThousandYen": 2900,
+      "unlock": "生誕ソロ曲MV制作"
+    },
+    {
+      "amountThousandYen": 3100,
+      "unlock": "生誕ソロ曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 4100,
+      "unlock": "ライブ生配信"
+    }
+  ]
+}

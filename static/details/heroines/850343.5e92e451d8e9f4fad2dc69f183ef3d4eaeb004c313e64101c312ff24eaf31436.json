@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "850343",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "生誕衣装(iLiFE!/GILTY × GILTY)制作"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2500,
+      "unlock": "生誕オリジナルソロ曲制作"
+    },
+    {
+      "amountThousandYen": 2700,
+      "unlock": "フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 2900,
+      "unlock": "生誕ソロ曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 3900,
+      "unlock": "生誕ソロ曲MV制作"
+    },
+    {
+      "amountThousandYen": 4900,
+      "unlock": "生誕ライブ全編生配信！"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "812518",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "生誕衣装"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "フラスラアップグレード①"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "生誕オリジナル曲制作"
+    }
+  ]
+}

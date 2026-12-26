@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "865332",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1800,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 3100,
+      "unlock": "生誕オリジナルソロ曲"
+    },
+    {
+      "amountThousandYen": 3400,
+      "unlock": "生誕オリジナルSE制作"
+    },
+    {
+      "amountThousandYen": 3600,
+      "unlock": "スタンドフラワーアップグレード③"
+    },
+    {
+      "amountThousandYen": 3800,
+      "unlock": "生誕ソロ曲＆iLiFE!楽曲~空詩かれんソロカバーver.~ サブスク配信"
+    },
+    {
+      "amountThousandYen": 5300,
+      "unlock": "ソロ曲MV作成\n※上記ゴールを達成した場合、総支援額¥1,000,000につき1曲、曲数を追加させていただきます"
+    }
+  ]
+}

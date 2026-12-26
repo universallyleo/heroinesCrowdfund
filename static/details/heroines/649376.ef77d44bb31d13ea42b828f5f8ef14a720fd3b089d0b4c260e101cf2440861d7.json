@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "649376",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "フラワースタンドアップグレードやメンバープロデュースグッズなど"
+    }
+  ]
+}

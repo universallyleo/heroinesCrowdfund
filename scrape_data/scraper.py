@@ -179,6 +179,8 @@ def parse_subject(title: str) -> dict[str, str]:
     event_type = title[matches[-1].end() : -len(suffix)].strip()
     if not event_type:
         raise ParseError(f"title has no event type: {title}")
+    if event_type == "爆誕祭":
+        event_type = "生誕祭"
 
     return {"group": group, "member": ", ".join(members), "type": event_type}
 

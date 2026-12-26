@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "990003",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕祭開催！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "生誕オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 1900,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 2200,
+      "unlock": "長野駅ポスター広告掲示"
+    },
+    {
+      "amountThousandYen": 3200,
+      "unlock": "生誕オリジナルソロ曲"
+    },
+    {
+      "amountThousandYen": 3400,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 4400,
+      "unlock": "舞台装飾アップグレード"
+    },
+    {
+      "amountThousandYen": 5400,
+      "unlock": "生誕オリジナルソロ曲MV"
+    },
+    {
+      "amountThousandYen": 7400,
+      "unlock": "生誕イベント本編生配信"
+    }
+  ]
+}

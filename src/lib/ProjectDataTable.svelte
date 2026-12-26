@@ -1,5 +1,6 @@
 <script>
 	// @ts-nocheck
+	import { tick } from 'svelte';
 	import {
 		metricNames,
 		money,
@@ -12,7 +13,8 @@
 		sortProjects
 	} from './projectTable.js';
 	import GroupFilter from './GroupFilter.svelte';
-	import { applyFundingFilters, applyMemberFilters, createAgencyState } from './agencyState.js';
+	import HorizontalScrollbar from './HorizontalScrollbar.svelte';
+	import { applyFundingFilters, applyMemberFilters, createAgencyState, resetFilters } from './agencyState.js';
 
 	const defaults = () => ({
 		page: 1,
@@ -20,13 +22,12 @@
 		sort: null,
 		secondary: [],
 		metric: '人数',
-		priceSortBasis: 'value',
+		priceSortBasis: 'order',
+		listingOrder: false,
 		hidden: [],
 		open: [],
 		stripe: true,
 		showLogo: true,
-		bars: false,
-		barLegend: true,
 		year: '',
 		type: ''
 	});
@@ -41,10 +42,11 @@
 		filterView = null,
 		onEventApply = null,
 		darkMode = $bindable(false),
+		mobileLayout = $bindable('ranking'),
+		lastMobileLayout = $bindable('ranking'),
 		tableState = $bindable(internalState)
 	} = $props();
 	let settingsOpen = $state(false),
-		sortOpen = $state(false),
 		columnsOpen = $state(false),
 		eventOpen = $state(false),
 		infoOpen = $state(false);
@@ -52,8 +54,125 @@
 		eventType = $state(''),
 		eventOrder = $state('');
 	let secondaryDraft = $state([]);
+	let mobilePanel = $state('');
+	let mobileAnchor = $state(null);
+	let layoutDraft = $state('ranking');
+	let logoDraft = $state(true);
+	let mobilePcLogo = $state(false);
+	let stripeDraft = $state(true);
+	let mobileDraft = $state(null);
+	let mobileError = $state('');
+	let mobileSortKey = $state('');
+	let mobileSortDirection = $state('-1');
+	let mobilePrice = $state('');
+	let mobileMetric = $state('人数');
+	$effect(() => {
+		if (mobileLayout === 'cards') mobileLayout = 'ranking';
+	});
+	let mobileFilterMembers = $derived(
+		mobileDraft && filterView
+			? [...new Set(mobileDraft.groups.flatMap((group) => [...(filterView.gpMap.get(group)?.mbs ?? [])]))].sort(collator.compare)
+			: []
+	);
+	async function openMobilePanel(panel, event) {
+		mobileAnchor = event.currentTarget;
+		mobileError = '';
+		if (panel === 'filter' && !mobileDraft) mobileDraft = structuredClone($state.snapshot(tableState.mobileFilterDraft ?? tableState.draft));
+		if (panel === 'settings') {
+			layoutDraft = mobileLayout;
+			logoDraft = mobileLayout === 'pc' ? mobilePcLogo : tableState.showLogo;
+			stripeDraft = tableState.stripe;
+			secondaryDraft = tableState.secondary.map((x) => ({ ...x }));
+		}
+		if (panel === 'sort') {
+			const sort = tableState.sort;
+			mobileSortKey = sort?.key.startsWith('price:') ? 'price' : sort?.key ?? '';
+			mobilePrice = sort?.key.startsWith('price:') ? sort.key.slice(6) : String(visible[0] ?? '');
+			mobileMetric = tableState.priceSortBasis === 'ratio' ? ratioMetric : valueMetric;
+			mobileSortDirection = String(sort?.direction ?? -1);
+		}
+		mobilePanel = panel;
+		await tick();
+		tableSection?.querySelector('.phone-sheet button')?.focus();
+	}
+	function closeMobilePanel() {
+		if (mobilePanel === 'filter' && mobileDraft) tableState.mobileFilterDraft = structuredClone($state.snapshot(mobileDraft));
+		mobilePanel = '';
+		mobileAnchor?.focus();
+	}
+	function applyMobileSort() {
+		if (mobileSortKey === 'price') {
+			tableState.metric = mobileMetric.startsWith('金額') ? '金額' : '人数';
+			tableState.priceSortBasis = mobileMetric.endsWith('比') ? 'ratio' : 'value';
+		}
+		tableState.sort = mobileSortKey ? { key: mobileSortKey === 'price' ? 'price:' + mobilePrice : mobileSortKey, direction: Number(mobileSortDirection) } : null;
+		tableState.listingOrder = !mobileSortKey;
+		tableState.page = 1;
+		closeMobilePanel();
+	}
+	function applyMobileFilter() {
+		if (!Number.isInteger(mobileDraft.minFund) || !Number.isInteger(mobileDraft.maxFund) || mobileDraft.minFund > mobileDraft.maxFund || mobileDraft.minFund < fundBounds.minFund || mobileDraft.maxFund > fundBounds.maxFund) {
+			mobileError = '支援額の範囲を確認してください。';
+			return;
+		}
+		tableState.draft = structuredClone($state.snapshot(mobileDraft));
+		tableState.applied = structuredClone($state.snapshot(mobileDraft));
+		tableState.year = mobileDraft.year;
+		tableState.type = mobileDraft.type;
+		onEventApply?.(mobileDraft.year, mobileDraft.type);
+		tableState.page = 1;
+		mobileDraft = null;
+		tableState.mobileFilterDraft = null;
+		closeMobilePanel();
+	}
+	function applyMobileSettings() {
+		mobileLayout = layoutDraft;
+		if (layoutDraft !== 'pc') lastMobileLayout = 'ranking';
+		tableState.secondary = secondaryDraft.map((x) => ({ ...x }));
+		if (layoutDraft === 'pc') mobilePcLogo = logoDraft;
+		else tableState.showLogo = logoDraft;
+		tableState.stripe = stripeDraft;
+		closeMobilePanel();
+	}
+	async function toggleAllDetails() {
+		const stickyBottom = tableSection?.querySelector('.phone-toolbar')?.getBoundingClientRect().bottom ?? 0;
+		const anchor = [...(tableSection?.querySelectorAll('.phone-ranking article') ?? [])].find((element) => element.getBoundingClientRect().bottom > stickyBottom);
+		const before = anchor?.getBoundingClientRect().top;
+		const ids = pageRows.map(projectId);
+		const allOpen = ids.every((id) => tableState.open.includes(id));
+		if (allOpen) tableState.open = tableState.open.filter((id) => !ids.includes(id));
+		else {
+			tableState.open = [...new Set([...tableState.open, ...ids])];
+			if (loadMilestones) for (const row of pageRows) if (!details[keyFor(row)]) fetchDetails(row);
+		}
+		await tick();
+		if (anchor && before != null) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+	}
 	let details = $state({});
 	let tableSection = $state(null);
+	let tableWrap = $state(null);
+	let tableElement = $state(null);
+	let horizontalPosition = $state(0);
+	let scrollViewportWidth = $state(0);
+	let scrollbarBounds = $state({ left: 0, width: 0, visible: false });
+	let scrollWidth = $state(0);
+	let memberColumnWidth = $state(250);
+	let hasHorizontalOverflow = $state(false);
+	$effect(() => {
+		if (!tableWrap || !tableElement) return;
+		const update = () => {
+			scrollWidth = tableWrap.scrollWidth;
+			scrollViewportWidth = tableWrap.clientWidth;
+			memberColumnWidth = tableElement.querySelector('.namehead')?.getBoundingClientRect().width ?? 250;
+			hasHorizontalOverflow = tableWrap.scrollWidth > tableWrap.clientWidth + 1;
+			updateScrollPosition();
+		};
+		const observer = new ResizeObserver(update);
+		observer.observe(tableWrap);
+		observer.observe(tableElement);
+		update();
+		return () => observer.disconnect();
+	});
 	let showBackToTable = $state(false);
 	let filterPanel = $state('');
 	let filterAnchor = $state(null);
@@ -61,6 +180,9 @@
 	let filterError = $state('');
 	let memberSortPrimary = $state('');
 	let memberSortSecondary = $state('');
+	$effect(() => {
+		if (mobileDraft?.member && !mobileFilterMembers.includes(mobileDraft.member)) mobileDraft.member = '';
+	});
 	const memberSortKeys = ['group', 'member'];
 	const sortChoice = (entry) =>
 		entry && memberSortKeys.includes(entry.key) ? `${entry.key}:${entry.direction}` : '';
@@ -117,7 +239,7 @@
 		filterPanel = kind;
 		eventOpen = false;
 		if (kind === 'member') {
-			memberSortPrimary = tableState.sort ? sortChoice(tableState.sort) : 'project';
+			memberSortPrimary = tableState.sort ? sortChoice(tableState.sort) : tableState.listingOrder || !tableState.secondary.length ? 'project' : '';
 			memberSortSecondary = tableState.sort
 				? sortChoice(
 						tableState.secondary.find(
@@ -140,6 +262,7 @@
 				);
 			} else if (memberSortPrimary === 'project') {
 				tableState.sort = null;
+				tableState.listingOrder = true;
 			} else {
 				const primary = parseSortChoice(memberSortPrimary) ?? tableState.sort;
 				const secondary = parseSortChoice(memberSortSecondary);
@@ -149,7 +272,7 @@
 						: '最初の並び順を選んでください。';
 					return;
 				}
-				if (memberSortPrimary) tableState.sort = primary;
+				if (memberSortPrimary) { tableState.sort = primary; tableState.listingOrder = false; }
 				tableState.secondary = [
 					...(secondary ? [secondary] : []),
 					...tableState.secondary.filter((entry) => !memberSortKeys.includes(entry.key))
@@ -179,6 +302,7 @@
 		subtotal: 'リターン合計',
 		difference: '差額',
 		goal: '最終目標額',
+		goalRate: '達成率',
 		period: 'クラファ期間',
 		year: '開催年'
 	};
@@ -196,8 +320,7 @@
 			卒業公演: 'graduation',
 			生誕卒業公演: 'birthday-graduation',
 			'生誕・卒業公演': 'birthday-graduation-alt',
-			合同生誕祭: 'joint',
-			爆誕祭: 'special'
+			合同生誕祭: 'joint'
 		})[eventTypeOf(row).trim()] ?? '';
 	const count = (row) => row.totalpatrons ?? row.rest ?? 0;
 	const fundingTier = (total) =>
@@ -210,17 +333,17 @@
 					: 'tier-four';
 	const fmt = (v) => Number(v).toLocaleString('ja-JP');
 	// Prices are sorted low to high; keep their colours stable when columns are hidden.
-	const rewardPalette6 = ['#2166ac', '#67a9cf', '#a8cbdc', '#fddbc7', '#ef8a62', '#b2182b'];
+	const rewardPalette6 = ['#2166ac', '#67a9cf', '#a8cbdc', '#dba98f', '#d65d38', '#931729'];
 	const goalPalette6 = ['#ffffb2', '#fed976', '#feb24c', '#fd8d3c', '#f03b20', '#bd0026'];
 	const rewardPalette8 = [
 		'#2166ac',
 		'#4393c3',
 		'#92c5de',
 		'#d1e5f0',
-		'#fddbc7',
-		'#f4a582',
-		'#d6604d',
-		'#b2182b'
+		'#dba98f',
+		'#db8767',
+		'#b94b3a',
+		'#931729'
 	];
 	function rewardColor(index, count) {
 		const palette = count === 6 ? rewardPalette6 : rewardPalette8;
@@ -261,6 +384,16 @@
 		if (!tableSection) return;
 		const rect = tableSection.getBoundingClientRect();
 		showBackToTable = rect.height > window.innerHeight && rect.top < -80;
+		if (tableWrap) {
+			const tableRect = tableWrap.getBoundingClientRect();
+			const header = tableElement?.querySelector('.namehead');
+			const mobilePC = mobileLayout === 'pc' && window.innerWidth < 960;
+			const clipped = mobilePC ? Math.min(horizontalPosition, Math.max(0, (header?.getBoundingClientRect().width ?? 0) - 42)) : 0;
+			const frozenEdge = (header?.getBoundingClientRect().right ?? tableRect.left) - clipped;
+			const left = Math.max(0, tableRect.left, frozenEdge);
+			const right = Math.min(window.innerWidth, tableRect.right);
+			scrollbarBounds = { left, width: Math.max(0, right - left), visible: tableRect.top < window.innerHeight && tableRect.bottom > 0 };
+		}
 	}
 	function backToTable() {
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -291,7 +424,7 @@
 	let valueMetric = $derived(tableState.metric.startsWith('金額') ? '金額' : '人数');
 	let ratioMetric = $derived(valueMetric === '金額' ? '金額比' : '人数比');
 	let sortMetric = $derived(tableState.priceSortBasis === 'ratio' ? ratioMetric : valueMetric);
-	let sorted = $derived(sortProjects(filtered, tableState.sort, tableState.secondary, sortMetric));
+	let sorted = $derived(tableState.listingOrder ? [...filtered] : sortProjects(filtered, tableState.sort, tableState.secondary, sortMetric));
 	let pageSize = $derived(
 		tableState.pageSize === 'all' ? Math.max(1, sorted.length) : tableState.pageSize
 	);
@@ -299,19 +432,17 @@
 	let page = $derived(Math.min(Math.max(1, tableState.page), pageCount));
 	let pageRows = $derived(sorted.slice((page - 1) * pageSize, page * pageSize));
 	$effect(() => {
+		if (!loadMilestones) return;
+		for (const row of pageRows) {
+			if (tableState.open.includes(projectId(row)) && !details[keyFor(row)]) fetchDetails(row);
+		}
+	});
+	$effect(() => {
 		pageRows.length;
 		tableState.open.length;
 		const frame = requestAnimationFrame(updateScrollPosition);
 		return () => cancelAnimationFrame(frame);
 	});
-	let maximums = $derived(
-		Object.fromEntries(
-			visible.map((p) => [
-				p,
-				Math.max(1, ...filtered.map((r) => rewardValue(r, p, valueMetric) ?? 0))
-			])
-		)
-	);
 	let sortChoices = $derived([
 		'member',
 		'group',
@@ -321,6 +452,7 @@
 		'subtotal',
 		'difference',
 		'goal',
+		'goalRate',
 		'period',
 		'year',
 		...visible.map((p) => 'price:' + p)
@@ -343,11 +475,12 @@
 	});
 	let notice = $state('');
 	function changeSort(key) {
+		tableState.listingOrder = false;
+		if (key.startsWith('price:') && tableState.priceSortBasis === 'order') tableState.priceSortBasis = 'value';
 		const dir = current(key);
 		tableState.sort =
 			dir === -1 ? { key, direction: 1 } : dir === 1 ? null : { key, direction: -1 };
 		tableState.page = 1;
-		sortOpen = false;
 	}
 	function togglePrice(price) {
 		if (!tableState.hidden.includes(price) && visible.length === 1) return;
@@ -371,7 +504,7 @@
 		tableState.type = clear ? '' : eventType;
 		onEventApply?.(tableState.year, tableState.type);
 		if (clear && tableState.sort?.key === 'year') tableState.sort = null;
-		else if (!clear && eventOrder) tableState.sort = { key: 'year', direction: Number(eventOrder) };
+		else if (!clear && eventOrder) { tableState.sort = { key: 'year', direction: Number(eventOrder) }; tableState.listingOrder = false; }
 		else if (!clear && tableState.sort?.key === 'year') tableState.sort = null;
 		tableState.page = 1;
 		eventOpen = false;
@@ -433,8 +566,11 @@
 	}
 </script>
 
-{#snippet sortArrow(key)}
+{#snippet sortArrow(key, shown = true)}
 	<button
+		class:sort-hidden={!shown}
+		disabled={!shown}
+		aria-hidden={!shown}
 		class:active={current(key)}
 		class="arrow"
 		type="button"
@@ -443,15 +579,12 @@
 			'の並べ替え' +
 			(current(key) === -1 ? '、降順' : current(key) === 1 ? '、昇順' : '')}
 	>
-		<span class="sort-indicator" aria-hidden="true">
-			<span class:chosen={current(key) === 1}>▴</span>
-			<span class:chosen={current(key) === -1}>▾</span>
-		</span>
+		<span class="sort-indicator" aria-hidden="true">{current(key) === -1 ? '▼' : current(key) === 1 ? '▲' : '↕'}</span>
 	</button>
 {/snippet}
 
 {#snippet detail(row)}
-	<div class="detail">
+	<div class="detail" class:has-milestones={details[keyFor(row)]?.status === 'loading' || details[keyFor(row)]?.status === 'error' || details[keyFor(row)]?.data?.milestones?.length}>
 		<div class="summary">
 			<strong>{member(row)} {row.eventYear}年 {eventTypeOf(row)}</strong>
 			{#if projectNotes[projectId(row)]?.text}
@@ -504,27 +637,19 @@
 
 {#snippet memberCell(row)}
 	<div class="member-wrap">
-		<a
-			href={row.url}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label={member(row) + ' ' + row.eventYear + '年 ' + eventTypeOf(row) + 'をCAMPFIREで開く'}
-		>
-			{#if tableState.showLogo && logos[primaryGroup(row)]}<img
-					src={logos[primaryGroup(row)]}
-					alt=""
-					loading="lazy"
-				/>{/if}
-			<span
-				><b>{member(row)}</b><small>
-					<svg class="external" viewBox="0 0 24 24" aria-hidden="true"
+		{#if (tableState.showLogo || (mobileLayout === 'pc' && mobilePcLogo)) && logos[primaryGroup(row)]}<img
+				src={logos[primaryGroup(row)]}
+				alt=""
+				loading="lazy"
+			/>{/if}
+		<span><b>{member(row)}</b><small>
+			<a class="project-link" href={row.url} target="_blank" rel="noopener noreferrer"
+				aria-label={member(row) + ' ' + row.eventYear + '年 ' + eventTypeOf(row) + 'をCAMPFIREで開く'}><svg class="external" viewBox="0 0 24 24" aria-hidden="true"
 						><path
 							d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1M14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1"
 						/></svg
-					><span>{groups(row).join(' / ')}</span></small
-				></span
-			>
-		</a>
+					></a>
+			<span>{groups(row).join(' / ')}</span></small></span>
 	</div>
 {/snippet}
 
@@ -549,20 +674,12 @@
 					style:--segment-color={color}
 					style:color={rewardTextColor(color)}
 				>
-					<span>{priceLabel(p)} {percent(value)}</span>
+					<span>{priceLabel(p)}円 {percent(value)}</span>
 				</div>
 			{/each}
 			{#if hiddenSum}<div class="segment hidden-segment" style:width={hiddenSum * 100 + '%'}>
 					<span>非表示分 {percent(hiddenSum)}</span>
 				</div>{/if}
-		</div>
-		<div class="distribution-labels">
-			{#each parts.filter(([p]) => !tableState.hidden.includes(p)) as [p] (p)}<span
-					style:--segment-color={rewardColor(
-						parts.findIndex(([price]) => price === p),
-						parts.length
-					)}>{priceLabel(p)} {percent(rewardValue(row, p, ratioMetric) ?? 0)}</span
-				>{/each}{#if hiddenSum}<span class="hidden-label">非表示分 {percent(hiddenSum)}</span>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -572,17 +689,10 @@
 		<div class="reward-control">
 			<strong>リターン単価別</strong>
 			<div class="reward-actions">
-				<label
-					><span class="sr-only">表示する指標</span><select bind:value={tableState.metric}
-						>{#each metricNames.slice(0, 2) as metric}<option value={metric}
-								>{metricLabel(metric)}{metric === '人数'
-									? ''
-									: metric === '金額'
-										? '（千円）'
-										: '（%）'}</option
-							>{/each}</select
-					></label
-				>
+				<div class="metric-toggle" role="group" aria-label="表示する指標">
+					<button aria-pressed={valueMetric === '人数'} onclick={() => (tableState.metric = '人数')}>支援数</button>
+					<button aria-pressed={valueMetric === '金額'} onclick={() => (tableState.metric = '金額')}>支援金額</button>
+				</div>
 				<button
 					class="info-toggle"
 					aria-label="リターン表示の説明"
@@ -590,11 +700,13 @@
 					onclick={() => {
 						infoOpen = !infoOpen;
 						columnsOpen = false;
-						sortOpen = false;
 					}}><span aria-hidden="true">?</span></button
 				>
-				<button class="reward-sort" aria-expanded={sortOpen} onclick={() => (sortOpen = !sortOpen)}
-					>↕ 並べ替え</button
+				<button class="reward-sort" onclick={() => {
+					tableState.priceSortBasis = tableState.priceSortBasis === 'ratio' ? 'order' : tableState.priceSortBasis === 'order' ? 'value' : 'ratio';
+					if (tableState.priceSortBasis === 'order') { tableState.sort = null; tableState.listingOrder = false; }
+				tableState.page = 1;
+				}}>{tableState.priceSortBasis === 'order' ? '掲載順' : tableState.priceSortBasis === 'ratio' ? '比例順' : valueMetric === '人数' ? '件数順' : '金額順'} ↕</button
 				><button aria-expanded={columnsOpen} onclick={() => (columnsOpen = !columnsOpen)}
 					>▥ 表示列</button
 				>
@@ -605,9 +717,6 @@
 				<p>各単価の支援数または金額を表示します。</p>
 				<p>0 はその単価への支援がないこと、／ はその単価のリターンがないことを表します。</p>
 				<p>支援数比は各リターンの支援数合計に占める割合、金額比はリターン合計に占める割合です。</p>
-				{#if tableState.bars && tableState.barLegend}<p>
-						比較バーの長さは、絞り込み後の各単価の最大値が基準です。
-					</p>{/if}
 				<button onclick={() => (infoOpen = false)}>閉じる</button>
 			</div>{/if}
 		{#if columnsOpen}<div class="popover columns">
@@ -630,23 +739,48 @@
 					}}>すべて表示</button
 				><button onclick={() => (columnsOpen = false)}>閉じる</button>
 			</div>{/if}
-		{#if sortOpen}<div class="popover price-sort">
-				<label
-					>並べ替え基準 <select
-						value={tableState.priceSortBasis ?? 'value'}
-						onchange={(e) => (tableState.priceSortBasis = e.currentTarget.value)}
-					>
-						<option value="value">{metricLabel(valueMetric)}</option>
-						<option value="ratio">{metricLabel(ratioMetric)}</option>
-					</select></label
-				>
-				<div class="mobile-price-sort">
-					<strong>単価を選択</strong>{#each visible as p}<div>
-							{priceLabel(p)}
-							{@render sortArrow('price:' + p)}
-						</div>{/each}
-				</div>
-			</div>{/if}
+
+	</div>
+{/snippet}
+
+{#snippet mobileBar(row)}
+	{@const parts = rewards(row)}
+	{#if parts.length && parts.some(([p]) => rewardValue(row, p, ratioMetric) != null)}
+		<div class="mobile-bar" aria-hidden="true">
+			{#each parts as [p], i (p)}
+				{@const share = rewardValue(row, p, ratioMetric) ?? 0}
+				{@const color = rewardColor(i, parts.length)}
+				<div class="segment" style:width={share * 100 + '%'} style:--segment-color={color} style:color={rewardTextColor(color)}><span>{priceLabel(p)}円 {percent(share)}</span></div>
+			{/each}
+		</div>
+	{:else}<span>算出不可</span>{/if}
+{/snippet}
+
+{#snippet mobileDetails(row)}
+	{@const parts = rewards(row)}
+	<div class="mobile-detail" id={'mobile-detail-' + agencyId + '-' + projectId(row)}>
+		<div class="mobile-detail-header">
+			<strong>{row.eventYear}年 {eventTypeOf(row)}</strong>
+			<span>{row.start} 〜 {row.end}</span>
+		</div>
+		<div class="mobile-mix"><span>{metricLabel(ratioMetric)}</span>{@render mobileBar(row)}</div>
+		<table aria-label={member(row) + 'のリターン内訳'}>
+			<thead><tr><th>単価</th><th>支援数</th><th>支援数比</th><th>小計</th><th>金額比</th></tr></thead>
+			<tbody>{#each parts as [p,n], i (p)}
+				<tr class:chosen={tableState.sort?.key === 'price:' + p}>
+					<td><span class="mobile-color-key" style:background={rewardColor(i, parts.length)}></span>{money(p)}</td><td>{fmt(n)}</td>
+					<td>{rewardValue(row,p,'人数比') == null ? '算出不可' : percent(rewardValue(row,p,'人数比'))}</td>
+					<td>{money(p*n)}</td><td>{rewardValue(row,p,'金額比') == null ? '算出不可' : percent(rewardValue(row,p,'金額比'))}</td>
+				</tr>
+			{/each}</tbody>
+		</table>
+		<div class="mobile-return"><span>リターン合計 <b>{money(rewardTotal(row))}</b></span><span>差 {money(row.total - rewardTotal(row))}</span></div>
+		{#if projectNotes[projectId(row)]?.text}<p>{projectNotes[projectId(row)].text}</p>{/if}
+		{#if details[keyFor(row)]?.status === 'loading'}<p role="status">目標を読み込んでいます…</p>
+		{:else if details[keyFor(row)]?.status === 'error'}<p role="status">目標を読み込めませんでした。<button onclick={() => fetchDetails(row)}>再試行</button></p>
+		{:else if details[keyFor(row)]?.data?.milestones?.length}
+			<div class="milestones"><strong>目標と達成内容</strong>{#each details[keyFor(row)].data.milestones as item}<div><b>{money(item.amountYen)}</b> {item.unlock}</div>{/each}</div>
+		{/if}
 	</div>
 {/snippet}
 
@@ -659,9 +793,9 @@
 			filterPanel = '';
 			eventOpen = false;
 			columnsOpen = false;
-			sortOpen = false;
 			settingsOpen = false;
 			infoOpen = false;
+			if (mobilePanel) closeMobilePanel();
 		}
 	}}
 />
@@ -669,10 +803,23 @@
 	bind:this={tableSection}
 	class="project-table"
 	class:dark={darkMode}
+	class:forced-pc={mobileLayout === 'pc'}
+	class:pc-scrolled={horizontalPosition > 0}
+	class:pc-vertical={horizontalPosition >= 150}
+	class:phone-pc-logo={mobilePcLogo}
+	class:desktop-logo-hidden={!tableState.showLogo}
+	class:ranking-mode={mobileLayout === 'ranking'}
+	style:--phone-member-clip={Math.min(horizontalPosition, Math.max(0, memberColumnWidth - 42)) + 'px'}
 	aria-label="プロジェクト一覧"
 >
 	<div class="toolbar">
-		<span aria-live="polite">{notice} 対象プロジェクト {sorted.length}件</span>
+		<div class="toolbar-summary"><span aria-live="polite">{notice} 対象プロジェクト {sorted.length}件</span>
+			<button class="reset-order" onclick={() => {
+				tableState.sort = null;
+				tableState.priceSortBasis = 'order';
+				tableState.listingOrder = true;
+				tableState.page = 1;
+			}}>掲載順に戻す</button></div>
 		<div class="toolbar-actions">
 			<button
 				class="theme-toggle"
@@ -687,16 +834,9 @@
 	</div>
 	{#if settingsOpen}
 		<div class="settings">
-			<div class="options">
-				<label><input type="checkbox" bind:checked={tableState.stripe} /> 交互の背景色</label><label
-					><input type="checkbox" bind:checked={tableState.showLogo} /> グループロゴ</label
-				><label><input type="checkbox" bind:checked={tableState.bars} /> 比較バー</label
-				>{#if tableState.bars}<label
-						><input type="checkbox" bind:checked={tableState.barLegend} /> 棒の説明を表示</label
-					>{/if}<button onclick={() => (tableState.showLogo = false)}>文字のみ</button>
-			</div>
+			<div class="options"><label><input type="checkbox" bind:checked={tableState.stripe} /> 交互の背景色</label><label><input type="checkbox" bind:checked={tableState.showLogo} /> グループロゴ</label></div>
 			<div class="priority">
-				<strong>優先順</strong><small>同じ値のプロジェクトを並べる順番</small>
+				<div><strong>優先順</strong> <small>同じ値のプロジェクトを並べる順番</small></div>
 				{#each secondaryDraft as item, i (i)}<div>
 						{i + 1}. {label(item.key)}
 						<button onclick={() => setSecondary(i, { direction: -item.direction })}
@@ -707,7 +847,7 @@
 							onclick={() => (secondaryDraft = secondaryDraft.filter((_, n) => n !== i))}>×</button
 						>
 					</div>{/each}
-				<label
+				<div class="priority-actions"><label
 					>追加 <select
 						onchange={(e) => {
 							if (e.currentTarget.value) addSecondary(e.currentTarget.value);
@@ -718,14 +858,65 @@
 							>{/each}</select
 					></label
 				>
-				<button
+				<button class="settings-apply"
 					onclick={() => {
 						tableState.secondary = secondaryDraft.map((x) => ({ ...x }));
+						tableState.listingOrder = false;
 						tableState.page = 1;
 						settingsOpen = false;
 					}}>適用</button
-				>
+				></div>
 			</div>
+		</div>
+	{/if}
+	<div class="phone-top">
+		<div class="phone-top-actions">
+			<button aria-label={darkMode ? 'ライトテーマ' : 'ダークテーマ'} onclick={() => darkMode = !darkMode}>{darkMode ? '☀' : '☾'}</button>
+			<button onclick={(e) => openMobilePanel('settings', e)}>⚙ 詳細設定</button>
+		</div>
+		{#if mobileLayout === 'pc'}<button onclick={() => { mobileLayout = 'ranking'; lastMobileLayout = 'ranking'; }}>スマホ表示に戻す</button>{/if}
+	</div>
+	{#if mobileLayout !== 'pc'}
+		<div class="phone-toolbar">
+			<span aria-live="polite">{sorted.length} 件</span>
+			<button onclick={(e) => openMobilePanel('sort', e)}>↕ 並べ替え</button>
+			{#if filterView}<button onclick={(e) => openMobilePanel('filter', e)}>☰ 絞り込み</button>{/if}
+			{#if mobileLayout === 'ranking'}<button onclick={toggleAllDetails} disabled={!pageRows.length} aria-expanded={pageRows.length > 0 && pageRows.every((r) => tableState.open.includes(projectId(r)))}>{pageRows.length > 0 && pageRows.every((r) => tableState.open.includes(projectId(r))) ? '全て閉じる' : '全て開く'}</button>{/if}
+			{#if tableState.sort}<small>{label(tableState.sort.key)} {tableState.sort.direction === -1 ? '▼' : '▲'}</small>{/if}
+			{#if filterView && (memberFiltered || fundingFiltered || tableState.year || tableState.type)}
+				<small>絞り込み:
+					{#if memberFiltered}<span>{tableState.applied.member || 'グループ ' + tableState.applied.groups.length + '件'}</span>{/if}
+					{#if tableState.year}<span> {tableState.year}年</span>{/if}{#if tableState.type}<span> {tableState.type}</span>{/if}
+					{#if fundingFiltered}<span> {money(tableState.applied.minFund * 1000)}〜{money(tableState.applied.maxFund * 1000)}</span>{/if}
+					<button onclick={() => { resetFilters(tableState, filterView); mobileDraft = null; tableState.mobileFilterDraft = null; }}>条件をリセット</button>
+				</small>
+			{/if}
+		</div>
+	{/if}
+	{#if mobileLayout === 'ranking'}
+		<div class="phone-ranking">
+			{#each pageRows as row, i (keyFor(row))}
+				<article class:stripe={tableState.stripe && ((page - 1) * pageSize + i + 1) % 2 === 0}>
+					<div class="phone-row">
+						<button class="phone-rank" aria-expanded={tableState.open.includes(projectId(row))} aria-controls={'mobile-detail-' + agencyId + '-' + projectId(row)} aria-label={member(row) + 'の内訳を' + (tableState.open.includes(projectId(row)) ? '閉じる' : '開く')} onclick={() => toggleDetail(row)}>
+							<span>{(page - 1) * pageSize + i + 1}</span>
+							<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6 4 9.5"/></svg>
+						</button>
+						<div class="phone-identity">
+							{#if tableState.showLogo && logos[primaryGroup(row)]}<img src={logos[primaryGroup(row)]} alt="" loading="lazy" />{/if}
+							<div><strong>{member(row)}</strong><small><a class="phone-project-link" href={row.url} target="_blank" rel="noopener noreferrer" aria-label={member(row) + 'のCAMPFIREページを開く'}><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1M14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1"/></svg></a><span>{groups(row).join(' / ')}</span></small></div>
+						</div>
+						<div class="phone-figures">
+							<b class={'phone-total ' + fundingTier(row.total)}>{money(row.total)}</b>
+							<div class="phone-average"><span>平均 {count(row) ? money(row.total / count(row)) : '—'}</span><span>/</span><span>{fmt(count(row))}人</span><span class="phone-days">{row.period != null ? row.period + '日間' : '—'}</span></div>
+							<div class="phone-goal"><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b style:background={goalColor(rate)} style:color={rewardTextColor(goalColor(rate))}>{rate.toFixed(1)}%</b>{:else}—{/if}</span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
+							{#if tableState.sort?.key.startsWith('price:')}{@const p = Number(tableState.sort.key.slice(6))}{@const v = rewardValue(row,p,sortMetric)}<div class="phone-selected">{label(tableState.sort.key)} {v == null ? (rewardValue(row,p,valueMetric) == null ? '設定なし' : '算出不可') : sortMetric.endsWith('比') ? percent(v) : sortMetric === '金額' ? money(v) : fmt(v) + '件'}</div>{/if}
+						</div>
+					</div>
+					{#if tableState.open.includes(projectId(row))}{@render mobileDetails(row)}{/if}
+				</article>
+			{/each}
+			{#if !sorted.length}<p class="empty">条件に一致するプロジェクトがありません。{#if filterView}<button onclick={() => { resetFilters(tableState, filterView); mobileDraft = null; tableState.mobileFilterDraft = null; }}>条件をリセット</button>{/if}</p>{/if}
 		</div>
 	{/if}
 	<div class="mobile-reward-controls">{@render rewardControls()}</div>
@@ -734,8 +925,12 @@
 			>並び順 <select
 				value={tableState.sort ? tableState.sort.key + ':' + tableState.sort.direction : ''}
 				onchange={(e) => {
-					const [key, direction] = e.currentTarget.value.split(':');
+					const selection = e.currentTarget.value;
+					const separator = selection.lastIndexOf(':');
+					const key = separator < 0 ? '' : selection.slice(0, separator);
+					const direction = selection.slice(separator + 1);
 					tableState.sort = key ? { key, direction: Number(direction) } : null;
+					tableState.listingOrder = !key;
 					tableState.page = 1;
 				}}
 				><option value="">掲載順</option>{#each sortChoices as key}<option value={key + ':-1'}
@@ -743,14 +938,19 @@
 					><option value={key + ':1'}>{label(key)} ↑</option>{/each}</select
 			></label
 		>{#if filterView}<button
+				aria-label="メンバーの絞り込みと並べ替え"
 				aria-expanded={filterPanel === 'member'}
-				onclick={(e) => openFilter('member', e)}>メンバー ☰{memberFiltered ? ' •' : ''}</button
+				onclick={(e) => openFilter('member', e)}>メンバー <svg class="member-filter-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h11M2 9h11M2 13h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="var(--head)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>{memberFiltered ? ' •' : ''}</button
 			><button aria-expanded={filterPanel === 'fund'} onclick={(e) => openFilter('fund', e)}
 				>総支援額 ☰{fundingFiltered ? ' •' : ''}</button
-			>{/if}<button aria-expanded={eventOpen} onclick={openEvent}>イベント ☰</button>
+			>{/if}<button aria-label="イベントの絞り込みと並べ替え" aria-expanded={eventOpen} onclick={openEvent}>イベント <svg class="member-filter-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h11M2 9h11M2 13h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="var(--head)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 	</div>
-	<div class="table-wrap" onscroll={positionFilter}>
-		<table class="main">
+	<div id="project-table-scroll" class="table-wrap" bind:this={tableWrap} onscroll={() => {
+		horizontalPosition = tableWrap.scrollLeft;
+		positionFilter();
+		requestAnimationFrame(updateScrollPosition);
+	}}>
+		<table class="main" bind:this={tableElement}>
 			<colgroup>
 				<col class="col-position" /><col class="col-name" /><col class="col-fund" /><col
 					class="col-period"
@@ -769,10 +969,11 @@
 						>{#if filterView}<button
 								class:filter-active={memberFiltered}
 								class="column-filter"
-								aria-expanded={filterPanel === 'member'}
-								onclick={(e) => openFilter('member', e)}>メンバー ☰</button
+								aria-label="メンバーの絞り込みと並べ替え"
+				aria-expanded={filterPanel === 'member'}
+								onclick={(e) => openFilter('member', e)}>メンバー <svg class="member-filter-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h11M2 9h11M2 13h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="var(--head)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button
 							>{:else}メンバー{/if}
-						{@render sortArrow('member')}{#if current('group')}<small class="member-sort-status"
+						{#if current('group')}<small class="member-sort-status"
 								>グループ{current('group') === 1 ? '↑' : '↓'}</small
 							>{/if}</th
 					><th rowspan="2" class="fundhead"
@@ -795,9 +996,9 @@
 						class="rewardhead">{@render rewardControls()}</th
 					><th rowspan="2" class="amounthead"
 						><div>リターン合計 {@render sortArrow('subtotal')}</div>
-						<div>差額 {@render sortArrow('difference')}</div></th
+						<div class="difference-heading">差額 {@render sortArrow('difference')}</div></th
 					><th rowspan="2" class="eventhead"
-						><button aria-expanded={eventOpen} onclick={openEvent}>イベント ☰</button
+						><button aria-label="イベントの絞り込みと並べ替え" aria-expanded={eventOpen} onclick={openEvent}>イベント <svg class="member-filter-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h11M2 9h11M2 13h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="var(--head)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button
 						>{#if tableState.year || tableState.type || current('year')}<small
 								>{tableState.year}{tableState.year ? '年 ' : ''}{tableState.type}
 								{current('year') === 1 ? '↑' : current('year') === -1 ? '↓' : ''}</small
@@ -806,7 +1007,7 @@
 						rowspan="2"
 						class="goalhead"
 						title="達成率＝総支援額÷最終目標額。色の区分：75%未満、75–110%、110–140%、140–190%、190–250%、250%超"
-						>最終目標額 {@render sortArrow('goal')}<small class="goal-rate-label">達成率</small></th
+						>最終目標額 {@render sortArrow('goal')}<small class="goal-rate-label">達成率 {@render sortArrow('goalRate')}</small></th
 					><th rowspan="2" class="disclosehead">内訳</th></tr
 				>
 				<tr
@@ -814,13 +1015,7 @@
 								class="pricehead"
 								class:reward-first={priceIndex === 0}
 								class:reward-last={priceIndex === visible.length - 1}
-								><span class="price-sort-slot"
-									>{#if sortOpen}{@render sortArrow(
-											'price:' + p
-										)}{:else if current('price:' + p)}<span class="active"
-											>{current('price:' + p) === -1 ? '▾' : '▴'}</span
-										>{/if}</span
-								><span>{priceLabel(p)}</span></th
+								><span>{priceLabel(p)}</span><span class="price-sort-slot">{@render sortArrow('price:' + p, tableState.priceSortBasis !== 'order')}</span></th
 							>{/each}{:else}<th></th>{/if}</tr
 				></thead
 			>
@@ -844,27 +1039,20 @@
 							></td
 						>
 						<td class="reward-stack" colspan={Math.max(1, visible.length)}>
+							<div class="card-reward-grid">
+								{#each visible as p}{@const parts = rewards(row)}{@const index = parts.findIndex(([price]) => price === p)}{@const v = rewardValue(row,p,ratioMetric)}
+									<div class="card-reward" style:color={index < 0 ? undefined : rewardColor(index,parts.length)}><span>{priceLabel(p)}</span><b>{valueText(row,p)}</b><small>{v == null ? (index < 0 ? '／' : '算出不可') : percent(v)}</small></div>
+								{/each}
+							</div>
 							<div
 								class="reward-values"
 								style:grid-template-columns={'repeat(' +
 									Math.max(1, visible.length) +
 									', minmax(0, 1fr))'}
 							>
-								{#each visible as p}<div class="reward">
-										<span class="sr-only">{priceLabel(p)}円 </span><span
-											class="mobile-price"
-											aria-hidden="true">{priceLabel(p)}</span
-										><span
-											aria-label={rewardValue(row, p, valueMetric) == null ? '設定なし' : undefined}
-											>{valueText(row, p)}</span
-										>{#if tableState.bars && rewardValue(row, p, valueMetric) != null}<span
-												class="track"
-												><span
-													style:width={(rewardValue(row, p, valueMetric) / maximums[p]) * 100 + '%'}
-												></span></span
-											>{/if}
-									</div>{/each}
+								{#each visible as p}{@const parts = rewards(row)}{@const index = parts.findIndex(([price]) => price === p)}{@const color = index < 0 ? undefined : rewardColor(index, parts.length)}<div class="reward"><span class="sr-only">{priceLabel(p)}円 </span><span class="mobile-price" aria-hidden="true">{priceLabel(p)}</span><span style:color={rewardValue(row, p, valueMetric) == null ? undefined : color} aria-label={rewardValue(row, p, valueMetric) == null ? '設定なし' : undefined}>{valueText(row, p)}</span></div>{/each}
 							</div>
+							<div class="reward-values reward-percentages" style:grid-template-columns={'repeat(' + Math.max(1, visible.length) + ', minmax(0, 1fr))'}>{#each visible as p}{@const parts = rewards(row)}{@const v = rewardValue(row, p, ratioMetric)}<div class="reward" style:color={v == null ? undefined : rewardColor(parts.findIndex(([price]) => price === p), parts.length)}>{v == null ? (rewardValue(row, p, valueMetric) == null ? '／' : '算出不可') : percent(v)}</div>{/each}</div>
 							<div class="reward-distribution">{@render distribution(row)}</div>
 						</td>
 						<td class="amount"
@@ -918,6 +1106,11 @@
 				条件に一致するプロジェクトがありません。
 			</p>{/if}
 	</div>
+	{#if hasHorizontalOverflow && scrollbarBounds.visible && scrollbarBounds.width > 0}
+		<HorizontalScrollbar left={scrollbarBounds.left} width={scrollbarBounds.width} mobile={mobileLayout === 'pc'}
+			max={Math.max(0, scrollWidth - scrollViewportWidth)} value={horizontalPosition}
+			onscroll={(position) => { if (tableWrap) tableWrap.scrollLeft = position; }} />
+	{/if}
 	{#if filterPanel && filterView}
 		<div
 			class="popover column-popover"
@@ -1041,11 +1234,56 @@
 				><button onclick={() => (eventOpen = false)}>閉じる</button>
 			</div>
 		</div>{/if}
+	{#if mobilePanel}
+		<div class="phone-overlay" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) closeMobilePanel(); }}>
+			<div class="phone-sheet" role="dialog" aria-modal="true" aria-label={mobilePanel === 'sort' ? '並べ替え' : mobilePanel === 'filter' ? '絞り込み' : '詳細設定'}>
+				<header><strong>{mobilePanel === 'sort' ? '並べ替え' : mobilePanel === 'filter' ? '絞り込み' : '詳細設定'}</strong><button aria-label="閉じる" onclick={closeMobilePanel}>×</button></header>
+				<div class="phone-sheet-content">
+					{#if mobilePanel === 'sort'}
+						<label>項目<select bind:value={mobileSortKey}><option value="">掲載順</option>{#each sortChoices.filter((key) => !key.startsWith('price:')) as key}<option value={key}>{label(key)}</option>{/each}<option value="price">リターン単価別</option></select></label>
+						{#if mobileSortKey === 'price'}<label>単価<select bind:value={mobilePrice}>{#each available as p}<option value={String(p)}>{money(p)}</option>{/each}</select></label>
+						<label>指標<select bind:value={mobileMetric}><option value="人数">支援数</option><option value="金額">支援金額</option><option value="人数比">支援数比</option><option value="金額比">金額比</option></select></label>{/if}
+						{#if mobileSortKey}<label>方向<select bind:value={mobileSortDirection}><option value="-1">降順 ▼</option><option value="1">昇順 ▲</option></select></label>{/if}
+					{:else if mobilePanel === 'filter' && mobileDraft}
+						<label>メンバー<select bind:value={mobileDraft.member}><option value="">全員</option>{#each mobileFilterMembers as mb}<option value={mb}>{mb}</option>{/each}</select></label>
+						<label>開催年<select bind:value={mobileDraft.year}><option value="">すべて</option>{#each years as year}<option value={String(year)}>{year}年</option>{/each}</select></label>
+						<label>イベント<select bind:value={mobileDraft.type}><option value="">すべて</option>{#each types as type}<option value={type}>{type}</option>{/each}</select></label>
+						<details><summary>グループ ({mobileDraft.groups.length} / {groupsAvailable.length})</summary><GroupFilter gps={groupsAvailable} gpMap={filterView.gpMap} bind:selected={mobileDraft.groups} /></details>
+						<label>支援額 下限（円）<input type="number" step="1000" min={fundBounds.minFund * 1000} max={fundBounds.maxFund * 1000} value={mobileDraft.minFund * 1000} oninput={(e) => mobileDraft.minFund = e.currentTarget.value === '' ? NaN : Number(e.currentTarget.value) / 1000} /></label>
+						<input class="phone-fund-slider" type="range" aria-label="支援額 下限" min={fundBounds.minFund} max={fundBounds.maxFund} step="1" value={Number.isFinite(mobileDraft.minFund) ? mobileDraft.minFund : fundBounds.minFund} oninput={(e) => mobileDraft.minFund = Number(e.currentTarget.value)} />
+						<div class="phone-fund-bounds"><span>{money(fundBounds.minFund * 1000)}</span><span>{money(fundBounds.maxFund * 1000)}</span></div>
+						<label>支援額 上限（円）<input type="number" step="1000" min={fundBounds.minFund * 1000} max={fundBounds.maxFund * 1000} value={mobileDraft.maxFund * 1000} oninput={(e) => mobileDraft.maxFund = e.currentTarget.value === '' ? NaN : Number(e.currentTarget.value) / 1000} /></label>
+						<input class="phone-fund-slider" type="range" aria-label="支援額 上限" min={fundBounds.minFund} max={fundBounds.maxFund} step="1" value={Number.isFinite(mobileDraft.maxFund) ? mobileDraft.maxFund : fundBounds.maxFund} oninput={(e) => mobileDraft.maxFund = Number(e.currentTarget.value)} />
+						<div class="phone-fund-bounds"><span>{money(fundBounds.minFund * 1000)}</span><span>{money(fundBounds.maxFund * 1000)}</span></div>
+						{#if mobileError}<p role="alert">{mobileError}</p>{/if}
+					{:else}
+						<fieldset class="phone-layout"><legend>表示形式</legend>
+							<div class="phone-layout-toggle">
+								<label><input type="radio" bind:group={layoutDraft} value="ranking" onchange={() => logoDraft = tableState.showLogo} /><span>スマホ用一覧</span></label>
+								<label><input type="radio" bind:group={layoutDraft} value="pc" onchange={() => logoDraft = mobilePcLogo} /><span>PC用テーブル</span></label>
+							</div>
+							<small>PC用テーブルは全列を横にスクロールして表示します。</small>
+						</fieldset>
+						{#if layoutDraft === 'pc'}<p class="phone-warning">PC表示では横スクロールが必要です。画面の幅によっては、表示が崩れたり、一部の操作がしづらくなったりします。</p>{/if}
+						<label class="phone-check"><input type="checkbox" bind:checked={logoDraft} /> グループロゴ</label>
+						<label class="phone-check"><input type="checkbox" bind:checked={stripeDraft} /> 交互の背景色</label>
+						<strong>優先順 <small>同じ値のプロジェクトを並べる順番</small></strong>
+						{#each secondaryDraft as item, i}<div>{label(item.key)} <button onclick={() => setSecondary(i,{direction:-item.direction})}>{item.direction === -1 ? '降順' : '昇順'}</button><button aria-label="優先順を上へ" onclick={() => moveSecondary(i,-1)}>↑</button><button aria-label="優先順を下へ" onclick={() => moveSecondary(i,1)}>↓</button><button aria-label="削除" onclick={() => secondaryDraft = secondaryDraft.filter((_,n) => n !== i)}>×</button></div>{/each}
+						<label>追加<select onchange={(e) => { if (e.currentTarget.value) addSecondary(e.currentTarget.value); e.currentTarget.value = ''; }}><option value="">選択</option>{#each sortChoices as key}<option value={key}>{label(key)}</option>{/each}</select></label>
+					{/if}
+				</div>
+				<footer>
+					{#if mobilePanel === 'filter'}<button onclick={() => { resetFilters(tableState,filterView); mobileDraft = null; tableState.mobileFilterDraft = null; closeMobilePanel(); }}>条件をリセット</button>{/if}
+					<button class="phone-apply" onclick={() => mobilePanel === 'sort' ? applyMobileSort() : mobilePanel === 'filter' ? applyMobileFilter() : applyMobileSettings()}>{mobilePanel === 'settings' && layoutDraft === 'pc' && mobileLayout !== 'pc' ? 'PC表示に切り替える' : '適用'}</button>
+				</footer>
+			</div>
+		</div>
+	{/if}
 	<div class="footer">
 		<label
 			>表示件数 <select bind:value={tableState.pageSize} onchange={() => (tableState.page = 1)}
 				>{#each [5, 10, 20, 50, 100, 200, 300] as n}<option value={n}>{n}</option>{/each}<option
-					value="all">全件（ALL）</option
+					value="all">全件</option
 				></select
 			></label
 		><span
@@ -1053,16 +1291,6 @@
 		><button disabled={page <= 1} onclick={() => (tableState.page = page - 1)}>‹ 前</button><span
 			>{page} / {pageCount}</span
 		><button disabled={page >= pageCount} onclick={() => (tableState.page = page + 1)}>次 ›</button>
-		<span role="status"
-			>{tableState.sort
-				? [
-						tableState.sort,
-						...tableState.secondary.filter((entry) => entry.key !== tableState.sort.key)
-					]
-						.map((entry) => label(entry.key) + (entry.direction === -1 ? ' ↓' : ' ↑'))
-						.join(' → ')
-				: '掲載順'}</span
-		>
 	</div>
 	{#if showBackToTable}<button
 			class="back-to-table"
@@ -1072,6 +1300,91 @@
 </section>
 
 <style>
+	.phone-top, .phone-toolbar, .phone-ranking, .phone-overlay, .card-reward-grid { display: none; }
+	@media (max-width: 959px) {
+		.project-table { width: 100%; }
+		.project-table.forced-pc .col-position { width:26px; }
+		.project-table.forced-pc .main th.position,
+		.project-table.forced-pc .main td.position { width:26px; padding:0; }
+		.project-table.forced-pc .main th.namehead,
+		.project-table.forced-pc .main th.namecell { left:26px; clip-path:inset(0 var(--phone-member-clip) 0 0); }
+		.project-table.forced-pc.pc-scrolled .main th.namehead::after,
+		.project-table.forced-pc.pc-scrolled .main th.namecell::after { content:''; position:absolute; top:0; bottom:0; right:var(--phone-member-clip); width:1px; background:var(--line); pointer-events:none; }
+		.project-table.forced-pc:not(.phone-pc-logo) .member-wrap img { display:none; }
+		.project-table.forced-pc.pc-scrolled .member-wrap img,
+		.project-table.forced-pc.pc-scrolled .member-wrap small { display:none; }
+		.project-table.forced-pc.pc-scrolled .member-wrap { box-sizing:border-box; width:calc(100% - var(--phone-member-clip)); padding:4px; overflow:hidden; }
+		.project-table.forced-pc.pc-vertical .member-wrap { justify-content:center; }
+		.project-table.forced-pc.pc-vertical .member-wrap b { writing-mode:vertical-rl; text-orientation:upright; line-height:1.2; }
+		.project-table .toolbar, .project-table .mobile-controls { display: none; }
+		.project-table .phone-top { display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:4px 10px; }
+		.phone-top-actions { display:flex; gap:6px; }
+		.phone-top button, .phone-toolbar button, .phone-sheet button { min-height:44px; }
+		.project-table .phone-toolbar { display:flex; position:sticky; top:0; z-index:5; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 4px; padding:0 8px; background:var(--head); border-block:1px solid var(--line); font-size:12px; }
+		.phone-toolbar button { padding:0 3px; }
+		.phone-toolbar small { flex-basis:100%; color:var(--muted); }
+		.project-table.ranking-mode .phone-ranking { display:block; }
+		.project-table.ranking-mode .table-wrap, .project-table.ranking-mode .mobile-reward-controls { display:none; }
+		.project-table.forced-pc .mobile-reward-controls { display:none; }
+		.phone-ranking article { border-bottom:1px solid var(--line); padding:8px 4px; }
+		.phone-ranking article.stripe { background:var(--stripe); }
+		.phone-row { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(176px, 49%); align-items:center; column-gap:6px; }
+		.phone-rank { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:44px; height:44px; padding:0; color:var(--ink); font-size:12px; }
+		.phone-rank svg { width:11px; height:11px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform 220ms ease; }
+		.phone-rank[aria-expanded='true'] svg { transform:rotate(90deg); }
+		.phone-rank span { font-weight:700; line-height:1; letter-spacing:-.3px; }
+		.phone-identity { display:flex; align-items:center; gap:5px; min-width:0; overflow-wrap:anywhere; }
+		.phone-identity img { width:30px; height:30px; border-radius:5px; object-fit:cover; }
+		.phone-identity small { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); }
+		.phone-project-link { display:inline-flex; flex:none; align-items:center; justify-content:center; padding:4px 2px; }
+		.phone-identity strong { font-size:14px; }
+		.phone-figures { min-width:0; text-align:right; }
+		.phone-total { display:block; font-size:16px; padding:2px 4px; border-radius:3px; white-space:nowrap; }
+		.phone-average, .phone-goal { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px; margin-top:3px; font-size:11px; color:var(--muted); }
+		.phone-average span, .phone-goal span { white-space:nowrap; }
+		.phone-days { border-left:1px solid var(--line); padding-left:4px; color:var(--ink); }
+		.phone-goal b { padding:1px 3px; border-radius:3px; }
+		.phone-selected { font-size:11px; color:var(--accent); }
+		.mobile-detail { margin:8px 5px 2px 24px; padding:2px 6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); overflow-wrap:anywhere; }
+		.mobile-detail-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px; font-size:11px; }
+		.mobile-mix { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--muted); margin-bottom:8px; }
+		.mobile-mix > span { white-space:nowrap; }
+		.mobile-bar { display:flex; width:100%; height:21px; overflow:hidden; border-radius:3px; }
+		.mobile-bar .segment { min-width:0; }
+		.mobile-detail table { width:100%; border-collapse:collapse; font-size:11px; font-variant-numeric:tabular-nums; }
+		.mobile-detail th, .mobile-detail td { padding:4px 2px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+		.mobile-detail th:first-child, .mobile-detail td:first-child { text-align:left; }
+		.mobile-detail th { background:var(--head); font-weight:500; }
+		.mobile-detail tr.chosen { background:var(--highlight); font-weight:700; }
+		.mobile-color-key { display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:3px; }
+		.mobile-return { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-top:8px; font-size:12px; }
+		.project-table .phone-overlay { display:flex; position:fixed; inset:0; z-index:50; align-items:end; background:#1119; }
+		.phone-sheet { display:flex; flex-direction:column; width:100%; max-height:90dvh; background:var(--surface); color:var(--ink); border-radius:14px 14px 0 0; padding:8px 16px max(10px,env(safe-area-inset-bottom)); }
+		.phone-sheet header, .phone-sheet footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+		.phone-sheet-content { overflow:auto; overscroll-behavior:contain; }
+		.phone-sheet-content > label { display:flex; align-items:center; justify-content:space-between; min-height:48px; gap:8px; }
+		.phone-sheet select, .phone-sheet input[type=number] { width:62%; min-width:0; min-height:44px; font-size:16px; }
+		.phone-sheet fieldset { display:grid; gap:4px; border:0; padding:4px 0; }
+		.phone-sheet fieldset label { min-height:44px; display:flex; align-items:center; gap:8px; }
+		.phone-sheet-content > label.phone-check { justify-content:flex-start; gap:8px; }
+		.phone-check input { margin:0; }
+		.phone-fund-slider { display:block; width:100%; min-height:32px; margin:0; accent-color:var(--accent); }
+		.phone-fund-bounds { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:12px; }
+		.phone-sheet .phone-layout { display:block; margin:0 0 8px; }
+		.phone-layout-toggle { display:flex; gap:2px; padding:2px; border:1px solid var(--line); border-radius:6px; background:var(--head); }
+		.phone-sheet .phone-layout-toggle label { position:relative; display:flex; flex:1; min-width:0; min-height:44px; justify-content:center; }
+		.phone-layout-toggle input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+		.phone-layout-toggle span { display:flex; width:100%; min-height:40px; align-items:center; justify-content:center; border-radius:4px; padding:3px; color:var(--muted); }
+		.phone-layout-toggle input:checked + span { background:var(--surface); color:var(--accent); font-weight:700; box-shadow:0 1px 2px #0002; }
+		.phone-layout-toggle input:focus-visible + span { outline:2px solid var(--accent); outline-offset:1px; }
+		.phone-layout > small { display:block; color:var(--muted); margin-top:5px; }
+		.phone-sheet footer { border-top:1px solid var(--line); padding-top:8px; justify-content:flex-end; }
+		.phone-sheet .phone-apply { background:var(--accent); color:var(--surface); padding:0 16px; border-radius:5px; }
+		.phone-warning { background:var(--highlight); padding:10px; }
+	}
+	@media (min-width: 960px) {
+		.project-table.desktop-logo-hidden .member-wrap img { display:none; }
+	}
 	.project-table {
 		--ink: #202d40;
 		--muted: #58677b;
@@ -1155,7 +1468,6 @@
 	.dark .detail-row > td {
 		background: var(--head);
 	}
-	.dark .track,
 	.dark .distribution {
 		background: #43536a;
 	}
@@ -1176,6 +1488,8 @@
 		color: var(--muted);
 		font-size: 12px;
 	}
+	.toolbar-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+	.reset-order { border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; }
 	.toolbar-actions {
 		display: flex;
 		align-items: center;
@@ -1270,6 +1584,8 @@
 	}
 	.options {
 		align-self: flex-start;
+		flex-direction: column;
+		align-items: flex-start;
 	}
 	.options label {
 		white-space: nowrap;
@@ -1281,6 +1597,13 @@
 	.priority small {
 		color: var(--muted);
 	}
+	.priority-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.settings-apply { border: 1px solid var(--line); border-radius: 5px; padding: 4px 12px; }
+	.metric-toggle { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
+	.metric-toggle button { padding: 3px 7px; border-radius: 4px; background: transparent; color: var(--muted); }
+	.metric-toggle button[aria-pressed='true'] { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px #0002; }
+	.difference-heading { font-size: 11px; font-weight: 400; }
+	.reward-percentages { font-size: 10px; }
 	.popover {
 		position: absolute;
 		z-index: 8;
@@ -1298,6 +1621,11 @@
 	}
 	.popover button {
 		text-align: left;
+	}
+	.member-filter-icon {
+		width: 18px;
+		height: 18px;
+		vertical-align: middle;
 	}
 	.column-filter.filter-active {
 		font-weight: 700;
@@ -1429,6 +1757,7 @@
 		border-bottom: 1px solid var(--line);
 	}
 	.main thead tr:nth-child(2) th {
+		border-bottom: 1px solid var(--line);
 		height: 34px;
 	}
 	.main th.position,
@@ -1539,10 +1868,6 @@
 		color: #326044;
 		background: #e2f2e6;
 	}
-	.event .special {
-		color: #8a4930;
-		background: #fae7db;
-	}
 	.dark .event .graduation {
 		color: #e2c9f6;
 		background: #4a385c;
@@ -1558,10 +1883,6 @@
 	.dark .event .joint {
 		color: #b8e1c0;
 		background: #304f3b;
-	}
-	.dark .event .special {
-		color: #ffd0b6;
-		background: #603f34;
 	}
 	.goal .goal-rate {
 		display: block;
@@ -1660,6 +1981,8 @@
 		text-align: right;
 		font-size: 12px;
 	}
+	.period { color: var(--muted); }
+	.period small { color: var(--ink); }
 	.date-separator {
 		display: none;
 	}
@@ -1675,8 +1998,8 @@
 		display: inline-flex;
 		width: 16px;
 		height: 26px;
-		vertical-align: middle;
-		align-items: center;
+		vertical-align: baseline;
+		align-items: baseline;
 		justify-content: center;
 	}
 	.pricehead .price-sort-slot .arrow {
@@ -1684,6 +2007,7 @@
 		min-width: 16px;
 		padding: 0;
 	}
+	.arrow.sort-hidden { visibility: hidden; }
 	.arrow {
 		padding: 0 2px;
 		min-width: 16px;
@@ -1692,16 +2016,14 @@
 		color: #75869b;
 	}
 	.sort-indicator {
-		display: inline-flex;
-		flex-direction: column;
-		vertical-align: middle;
-		font-size: 10px;
-		line-height: 7px;
-		color: #a3afbf;
+		display: inline-block;
+		vertical-align: baseline;
+		font-size: 15px;
+		line-height: 1;
+		color: var(--muted);
+		opacity: 0.75;
 	}
-	.sort-indicator .chosen {
-		color: var(--accent);
-	}
+	.arrow.active .sort-indicator { color: var(--accent); font-size: 14px; opacity: 1; }
 	.active,
 	.arrow.active {
 		color: var(--accent);
@@ -1722,23 +2044,15 @@
 	}
 	.member-wrap {
 		display: flex;
-		align-items: stretch;
-		min-height: 68px;
-	}
-	.member-wrap a {
-		flex: 1;
-		display: flex;
 		align-items: center;
 		gap: 8px;
+		min-height: 68px;
+		min-width: 0;
 		padding: 8px 0 8px 10px;
 		color: var(--ink);
-		text-decoration: none;
-		min-width: 0;
 	}
-	.member-wrap a:hover b {
-		text-decoration: underline;
-		color: var(--accent);
-	}
+	.project-link { display: inline-flex; flex: none; color: var(--accent); }
+	.project-link:hover .external { fill: var(--accent); }
 	.member-wrap img {
 		width: 40px;
 		height: 40px;
@@ -1798,19 +2112,6 @@
 	}
 	.mobile-price {
 		display: none;
-	}
-	.track {
-		display: block;
-		height: 3px;
-		margin-top: 5px;
-		background: #e8edf4;
-		border-radius: 2px;
-	}
-	.track span {
-		display: block;
-		height: 100%;
-		background: #7fa5d6;
-		border-radius: 2px;
 	}
 	.distribution {
 		display: flex;
@@ -1880,6 +2181,9 @@
 		gap: 18px;
 		text-align: left;
 	}
+	.detail.has-milestones {
+		grid-template-columns: minmax(200px, 300px) minmax(370px, 560px) minmax(240px, 400px);
+	}
 	.summary strong {
 		font-size: 14px;
 	}
@@ -1914,10 +2218,12 @@
 		border-bottom: 1px solid var(--line);
 	}
 	.milestones {
-		grid-column: 1/-1;
 		font-size: 13px;
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.milestones > div {
+		white-space: pre-line;
 		margin-top: 5px;
 	}
 	.milestones b {
@@ -1935,8 +2241,15 @@
 		font-size: 12px;
 		color: var(--muted);
 	}
+	.footer select {
+		width: 5.5em;
+		padding: 4px 2px;
+	}
 	.footer button {
 		min-height: 32px;
+		border: 1px solid var(--line);
+		border-radius: 5px;
+		padding: 3px 9px;
 	}
 	.back-to-table {
 		position: fixed;
@@ -1963,38 +2276,38 @@
 		white-space: nowrap;
 		border: 0;
 	}
-	@media (max-width: 1000px) {
-		.project-table {
+	@media (max-width: 959px) {
+		.project-table:not(.forced-pc) {
 			width: 100%;
 		}
-		.mobile-reward-controls {
+		.project-table:not(.forced-pc) .mobile-reward-controls {
 			display: block;
 			padding: 10px 14px;
 			border-bottom: 1px solid var(--line);
 		}
-		.mobile-price-sort {
+		.project-table:not(.forced-pc) .mobile-price-sort {
 			display: grid;
 			gap: 4px;
 		}
-		.main {
+		.project-table:not(.forced-pc) .main {
 			width: 100%;
 			min-width: 0;
 			display: block;
 		}
-		.main > thead {
+		.project-table:not(.forced-pc) .main > thead {
 			display: none;
 		}
-		.main > tbody {
+		.project-table:not(.forced-pc) .main > tbody {
 			display: block;
 		}
-		.main tr:not(.detail-row) {
+		.project-table:not(.forced-pc) .main tr:not(.detail-row) {
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 4px 0;
 			padding: 10px 8px;
 			border-bottom: 1px solid var(--line);
 		}
-		.main tr:not(.detail-row) > * {
+		.project-table:not(.forced-pc) .main tr:not(.detail-row) > * {
 			border: 0;
 			position: static;
 			width: auto !important;
@@ -2002,100 +2315,100 @@
 			background: transparent !important;
 			padding: 2px 4px;
 		}
-		.main td.position {
+		.project-table:not(.forced-pc) .main td.position {
 			grid-column: 1;
 			grid-row: 1;
 			text-align: left;
 			align-self: center;
 		}
-		.main th.namecell {
+		.project-table:not(.forced-pc) .main th.namecell {
 			grid-column: 1/3;
 			grid-row: 1;
 			padding-left: 24px;
 		}
-		.member-wrap {
+		.project-table:not(.forced-pc) .member-wrap {
 			min-height: 48px;
 		}
-		.member-wrap a {
+		.project-table:not(.forced-pc) .member-wrap {
 			padding: 3px;
 		}
-		.main td.event {
+		.project-table:not(.forced-pc) .main td.event {
 			grid-column: 3;
 			grid-row: 1;
 			align-self: center;
 		}
-		.main td.detail-toggle {
+		.project-table:not(.forced-pc) .main td.detail-toggle {
 			grid-column: 4;
 			grid-row: 1;
 			align-self: center;
 			text-align: right;
 		}
-		.main td.fund {
+		.project-table:not(.forced-pc) .main td.fund {
 			grid-column: 1/-1;
 			grid-row: 2;
 			text-align: left;
 		}
-		.fund .fund-average {
+		.project-table:not(.forced-pc) .fund .fund-average {
 			margin-left: 0;
 		}
-		.main td.amount {
+		.project-table:not(.forced-pc) .main td.amount {
 			grid-column: 1/-1;
 		}
-		.main td.goal {
+		.project-table:not(.forced-pc) .main td.goal {
 			grid-column: 1/-1;
 			text-align: left;
 		}
-		.goal .goal-rate {
+		.project-table:not(.forced-pc) .goal .goal-rate {
 			display: inline-block;
 			margin-left: 8px;
 		}
-		.main td.goal::before {
+		.project-table:not(.forced-pc) .main td.goal::before {
 			content: '最終目標額  ';
 			color: var(--muted);
 			font-size: 11px;
 		}
-		.main td.period {
+		.project-table:not(.forced-pc) .main td.period {
 			grid-column: 1/-1;
 			grid-row: 3;
 			text-align: left;
 			font-size: 11px;
 		}
-		.main td.period br {
+		.project-table:not(.forced-pc) .main td.period br {
 			display: none;
 		}
-		.main td.period .date-separator {
+		.project-table:not(.forced-pc) .main td.period .date-separator {
 			display: inline;
 		}
-		.main td.period small {
+		.project-table:not(.forced-pc) .main td.period small {
 			display: inline;
 		}
-		.main td.reward-stack {
+		.project-table:not(.forced-pc) .main td.reward-stack {
 			grid-column: 1/-1;
 			padding: 2px 4px;
 		}
-		.reward-values {
+		.project-table:not(.forced-pc) .reward-values {
 			grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 		}
-		.reward {
+		.project-table:not(.forced-pc) .reward {
 			padding: 5px 3px;
 		}
-		.mobile-price {
+		.project-table:not(.forced-pc) .mobile-price {
 			display: block;
 			color: var(--muted);
 			font-size: 11px;
 		}
-		.detail-row,
-		.detail-row > td {
+		.project-table:not(.forced-pc) .detail-row,
+		.project-table:not(.forced-pc) .detail-row > td {
 			display: block;
 			width: 100%;
 		}
-		.detail {
+		.project-table:not(.forced-pc) .detail {
 			grid-template-columns: 1fr;
 		}
-		.detail-table {
+		.project-table:not(.forced-pc) .detail-table {
 			min-width: 0;
 		}
-		.mobile-controls {
+		.project-table:not(.forced-pc) .mobile-controls {
 			display: flex;
 			flex-wrap: wrap;
 			justify-content: space-between;
@@ -2105,44 +2418,44 @@
 			border-bottom: 1px solid var(--line);
 			font-size: 12px;
 		}
-		.event-popover {
+		.project-table:not(.forced-pc) .event-popover {
 			top: 165px;
 		}
-		.footer label {
+		.project-table:not(.forced-pc) .footer label {
 			margin-left: 0;
 		}
 	}
 	@media (max-width: 450px) {
-		.project-table {
+		.project-table:not(.forced-pc) {
 			border-radius: 0;
 		}
-		.reward-control {
+		.project-table:not(.forced-pc) .reward-control {
 			gap: 6px;
 		}
-		.reward-control strong {
+		.project-table:not(.forced-pc) .reward-control strong {
 			width: 100%;
 		}
-		.detail-row > td {
+		.project-table:not(.forced-pc) .detail-row > td {
 			padding: 10px 6px;
 		}
-		.detail-table table {
+		.project-table:not(.forced-pc) .detail-table table {
 			font-size: 12px;
 		}
-		.detail-table th,
-		.detail-table td {
+		.project-table:not(.forced-pc) .detail-table th,
+		.project-table:not(.forced-pc) .detail-table td {
 			padding: 4px 2px !important;
 		}
-		.footer {
+		.project-table:not(.forced-pc) .footer {
 			gap: 5px 8px;
 		}
-		.member-wrap img {
+		.project-table:not(.forced-pc) .member-wrap img {
 			width: 34px;
 			height: 34px;
 		}
-		.member-wrap b {
+		.project-table:not(.forced-pc) .member-wrap b {
 			font-size: 16px;
 		}
-		.period {
+		.project-table:not(.forced-pc) .period {
 			overflow-wrap: anywhere;
 		}
 	}
@@ -2150,6 +2463,9 @@
 		button,
 		select {
 			min-height: 44px;
+		}
+		.footer select {
+			min-height: 32px;
 		}
 		.arrow {
 			min-width: 32px;
@@ -2164,7 +2480,26 @@
 			min-width: 44px;
 		}
 	}
+	@media (max-width: 959px) {
+		.project-table .mobile-controls { display: none !important; }
+		.project-table.ranking-mode .mobile-reward-controls { display: none !important; }
+		.project-table:not(.forced-pc) .reward-values { display:none; }
+		.project-table:not(.forced-pc) .card-reward-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(48px,1fr)); gap:6px 0; }
+		.card-reward { text-align:center; font-size:11px; }
+		.card-reward span, .card-reward b, .card-reward small { display:block; }
+		.card-reward span { color:var(--muted); }
+		.card-reward b { font-size:14px; }
+		.project-table:not(.forced-pc) .main td.fund { grid-column:1/3; grid-row:2; }
+		.project-table:not(.forced-pc) .main td.goal { grid-column:3/5; grid-row:2; text-align:right; }
+	}
+	@media (max-width: 360px) {
+		.phone-row { grid-template-columns: 44px minmax(0,1fr); }
+		.phone-rank { grid-column: 1; grid-row: 1 / 3; }
+		.phone-identity { grid-column: 2; grid-row: 1; }
+		.phone-figures { grid-column: 2; grid-row: 2; }
+	}
 	@media (prefers-reduced-motion: reduce) {
+		.phone-rank svg { transition:none; }
 		.pricehead .arrow {
 			animation: none;
 		}

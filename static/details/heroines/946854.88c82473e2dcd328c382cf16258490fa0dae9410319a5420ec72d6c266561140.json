@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "946854",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "オリジナルソロ衣装制作"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1000,
+      "unlock": "オリジナルSE"
+    },
+    {
+      "amountThousandYen": 3100,
+      "unlock": "羽雲ろこプロデュース！メンバー衣装作成"
+    }
+  ]
+}

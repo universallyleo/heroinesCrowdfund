@@ -7,8 +7,9 @@ Use the exact proper-name label `heroines/imaginate` in the agency selector,
 without a katakana translation. Registered agencies are `heroines` and `madsink` (MAD’S iNK).
 Scraping runs manually outside the app. The browser displays a bundled JSON snapshot
 with filters, sorting, pagination, funding totals, supporter counts, and reward breakdowns.
-Here, an agency "database" means a committed JSON snapshot. There is no backend server,
-database service, runtime data API, or LLM integration.
+Here, an agency "database" means a committed JSON snapshot. Cloudflare D1 stores reviewed
+milestones for the planned export workflow. The browser uses static files and has no
+runtime database API or LLM integration.
 
 ## Design spec convention
 
@@ -21,8 +22,10 @@ database service, runtime data API, or LLM integration.
 - A finalized spec records the design, not permission to implement. Respect any separate
   user confirmation requirement, and keep proposed behavior distinct from current behavior.
 - Finalized designs awaiting implementation are the
-  [responsive catalogue and data table](docs/specs/2026-12-24-spec-responsive_catalogue.md)
-  and [project data architecture](docs/specs/2026-12-25-spec-project_data_architecture.md).
+  [responsive catalogue and data table](docs/specs/2026-12-24-spec-responsive_catalogue.md),
+  [mobile catalogue](docs/specs/2026-12-26-spec-mobile_catalogue.md),
+  [project data architecture](docs/specs/2026-12-25-spec-project_data_architecture.md)
+  and [D1 milestone schema](docs/specs/2026-12-26-spec-d1_milestones.md).
   They define the organizer's final goal, milestone delivery and the replacement table.
   The stack and data flow below describe the current app.
 - The implemented `multiple_agency` design is
@@ -86,6 +89,7 @@ database service, runtime data API, or LLM integration.
 | `src/lib/agencies.js`, `agencyCatalog.js`                 | Registry imports, lazy/cached loading, stale-result protection, Japan dates. |
 | `src/lib/agencyState.js`                                  | Independent draft/applied filters, defaults/reset, pure row selection.       |
 | `src/lib/AgencyProjects.svelte`                           | Keyed table subtree, logo mapping and per-agency filtering state.            |
+| `src/lib/milestoneLoader.js`, `static/details/`          | Versioned milestone file loading and initial verified static detail files.   |
 | `src/lib/ProjectDataTable.svelte`, `projectTable.js`      | Responsive table, reward calculations, sorting and display settings.         |
 | `src/lib/data/agencies.json`                              | Registry consumed by JS and Python.                                          |
 | `src/lib/data/agencies/*/metadata.json`                   | Agency ownership and last record-content update timestamp.                   |
@@ -104,6 +108,8 @@ database service, runtime data API, or LLM integration.
 | `scrape_data/milestones.py`                               | Review-only milestone extraction from project descriptions, in thousand yen. |
 | `scrape_data/milestone-research/`                         | Separate historical candidates, source lines and user-confirmed corrections. |
 | `scrape_data/backfill_milestones.py`, `build_goal_samples.py` | Historical collection and feature-branch goal preview generation.       |
+| `scrape_data/migrate_milestones.py`, `milestones.sql` | Local SQLite preview and versioned JSON exports in ignored `scrape_data/milestone-local/`. |
+| `scrape_data/reviewed_milestone_updates.py`                | Publishes explicitly reviewed agency milestone files to D1 during the manual update. |
 | `src/lib/data/goal-samples/`                              | Separate yen-valued candidate-goal overlays for the feature-branch preview. |
 | `src/lib/data/project-notes/heroines.json`                 | User-provided project notes displayed in the relevant expanded breakdowns.   |
 | `scrape_data/apply_update.py`                             | Applies staged files, creates backups, commits, and pushes database updates. |
@@ -136,6 +142,9 @@ database service, runtime data API, or LLM integration.
    Local application failures roll back owned files. `--publish` additionally requires a clean main
    checkout, stages only owned changed paths/backups, commits, and pushes without force.
    Without `--publish`, application is local and performs no Git operations.
+   With `--publish`, an optional committed `scrape_data/reviewed-milestones/<agency>.json`
+   supplies explicitly reviewed milestone lists. New D1 revisions are read back before the matching
+   snapshot, manifest, metadata and static files are committed. Dry runs do not apply them.
 5. Public record/metadata changes explicitly invoke `build.yml` at the pushed SHA. Progress-only
    updates do not rebuild. Dry runs upload reports/candidates without application, backups, or Git.
    Updates share repository-wide serialization. The build refuses an obsolete revision at deployment
@@ -144,10 +153,13 @@ database service, runtime data API, or LLM integration.
    `totalpatrons`, `averageFund`, `period`, and `ppTotal`, and returns independent `gpMap`, `mbSet`,
    and `yrSelection`. Raw cached records are not mutated. Zero supporters display `—` for the average.
    The member and funding header panels update their own draft/applied conditions independently;
-   on phones their controls appear above the cards. Event filters remain in the event menu.
-   The feature branch overlays clearly labelled candidate goals from `goal-samples/` without
-   modifying agency snapshots. Historical milestone candidates are separate review data and
-   are not loaded in the browser. The preview is not the planned D1/static-export architecture.
+   on phones the ranking list and card view share a sorting sheet and filter sheet.
+   The phone layout preference is held by the parent page for the current session.
+   The desktop event filters remain in the event menu.
+   The feature branch stores reviewed goals in agency snapshots and loads milestone details
+   on demand from versioned files under `static/details/`, using agency revision manifests.
+   Those files were verified against D1 during initial import. Automatic D1 export during
+   the Pages build remains pending. Historical review data is not loaded in the browser.
 7. The notebook remains a manual reference; historical scripts under `scrape_data/old/` are not
    part of this pipeline. For manual record corrections, update the matching metadata timestamp,
    validate, and rebuild. Changing scraping code alone does not change the app's snapshot.
@@ -156,6 +168,8 @@ Raw records contain `url`, `title`, numeric `total` (yen), numeric `rest` (suppo
 `per`, `start`/`end` (`YYYY-MM-DD`), `eventYear`, `subject: { group, member, type }`,
 and `pricePatrons: [{ price, patrons }]`. Some historical exports also contain `sub`.
 Groups split on `/` or `／`; the member index splits on commas.
+`爆誕祭` in a project title is a stylized name for `生誕祭`. Preserve the title and
+store its event type as `生誕祭` for filtering and display.
 `ppTotal` sums reward price × supporters and is distinct from reported `total`.
 
 Before updating data, check duplicate URLs, subject parsing, numeric fields, and event year.
@@ -178,6 +192,7 @@ The imaginate attribution link is not an additional automated discovery source.
 - Validate app changes: `bun test`; `bun run check`; build: `bun run build`; preview: `bun run preview`.
 - Scraper tests: `python -m unittest discover -s scrape_data -p 'test_*.py' -v`.
 - Local dry run: `python scrape_data/scraper.py --agency madsink --output-dir <temporary-directory>`.
+- Local milestone preview: `python scrape_data/migrate_milestones.py`. Use `--stage <temporary-directory>` for a new scraper stage, or `--export-only` to regenerate details from the local database and manifests. This includes review candidates and does not apply or publish changes.
 - Full scan: add `--full-scan`; the GitHub Action exposes the same option as an input.
 - Formatting: `bun run lint` (Prettier only), `bun run format`.
 - The scraper and update scripts have a Python unittest suite. The GitHub Action runs

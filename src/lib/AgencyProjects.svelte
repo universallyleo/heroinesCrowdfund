@@ -4,33 +4,11 @@
 	import { applyEventFilters, filterAgencyRows } from './agencyState.js';
 	import ProjectDataTable from './ProjectDataTable.svelte';
 	import heroinesProjectNotes from './data/project-notes/heroines.json';
+	import { loadMilestones } from './milestoneSession.js';
 
-	let { view, agencyId, settings = $bindable(), darkMode = $bindable(false) } = $props();
-	let sampleGoals = $state({});
-	$effect(() => {
-		let active = true;
-		const loaders = {
-			heroines: () => import('./data/goal-samples/heroines.json'),
-			madsink: () => import('./data/goal-samples/madsink.json')
-		};
-		sampleGoals = {};
-		loaders[agencyId]?.().then(({ default: goals }) => {
-			if (active) sampleGoals = goals;
-		});
-		return () => {
-			active = false;
-		};
-	});
-	let sampleRows = $derived(
-		view.processedData.map((row) => {
-			const id = row.url.match(/\/projects\/(\d+)/)?.[1];
-			return row.finalGoalYen == null && id && sampleGoals[id] != null
-				? { ...row, finalGoalYen: sampleGoals[id] }
-				: row;
-		})
-	);
+	let { view, agencyId, settings = $bindable(), darkMode = $bindable(false), mobileLayout = $bindable('ranking'), lastMobileLayout = $bindable('ranking') } = $props();
 	let tableRows = $derived(
-		filterAgencyRows(sampleRows, { ...settings.applied, year: '', type: '' })
+		filterAgencyRows(view.processedData, { ...settings.applied, year: '', type: '' })
 	);
 	const files = {
 		AdamLilith: 'adamth',
@@ -66,17 +44,17 @@
 </script>
 
 <div class="agency-projects">
-	{#if Object.keys(sampleGoals).length}<p class="sample-note">
-			最終目標額は抽出候補のサンプルです（確認中）。
-		</p>{/if}
 	<ProjectDataTable
 		rows={tableRows}
 		eventRows={view.processedData}
 		filterView={view}
 		{agencyId}
 		{logos}
+		{loadMilestones}
 		projectNotes={agencyId === 'heroines' ? heroinesProjectNotes : {}}
 		bind:darkMode
+		bind:mobileLayout
+		bind:lastMobileLayout
 		bind:tableState={settings}
 		onEventApply={(year, type) => applyEventFilters(settings, year, type)}
 	/>
@@ -85,10 +63,5 @@
 <style>
 	.agency-projects {
 		min-width: 0;
-	}
-	.sample-note {
-		margin: 0 0 6px;
-		color: var(--muted);
-		font-size: 12px;
 	}
 </style>

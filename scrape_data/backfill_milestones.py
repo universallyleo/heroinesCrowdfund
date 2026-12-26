@@ -27,6 +27,17 @@ def apply_confirmations(result, corrections):
     """Insert explicit user confirmations without guessing at malformed source amounts."""
     unresolved = result.get('unparsedLines', [])
     for correction in corrections.get(result['projectId'], []):
+        if correction.get('kind') == 'finalUnlockNote':
+            note = correction['sourceLine']
+            last = result['milestones'][-1] if result['milestones'] else None
+            if (not last or last['amountThousandYen'] != correction['amountThousandYen']
+                    or result['finalGoalThousandYen'] != last['amountThousandYen']
+                    or not any(a['text'] == note for a in result.get('annotations', []))):
+                result['warnings'].append('Confirmed final unlock note no longer matches the source.')
+                continue
+            last['unlock'] += '\n' + note
+            result.setdefault('reviewedCorrections', []).append(correction)
+            continue
         if correction.get('kind') == 'finalGoal':
             if correction['sourceLine'] not in result.get('sourceLines', []):
                 continue

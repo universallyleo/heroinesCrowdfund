@@ -11,7 +11,10 @@ ENTRY = re.compile(r"^[¥￥]\s*(\d[\d,，.]*)\s*(?:[〜～~]\s*)?(.*)$")
 BARE_ENTRY = re.compile(r"^(\d[\d,，.]{3,})(?=\s|[〜～~]|$)\s*(?:[〜～~]\s*)?(.*)$")
 AMOUNT_FORMAT = re.compile(r"(?:\d+|\d{1,3}(?:[,，]\d{3})+)$")
 CLOSING = re.compile(r"^(?:以上|以降)")
-USAGE_CLOSING = re.compile(r"(?:使用|充て|充当)(?:させていただ(?:き)?ます|いたします|します)")
+USAGE_CLOSING = re.compile(
+    r"(?:使用|充て|充当)(?:させていただ(?:き)?ます|いたします|します)"
+    r"|^ご支援金額に応じて.+アップグレードさせていただきます[。！]?$"
+)
 SECTION = re.compile(r"実施スケジュール|プロジェクト実施タレント|最後に|お問い合わせ")
 
 

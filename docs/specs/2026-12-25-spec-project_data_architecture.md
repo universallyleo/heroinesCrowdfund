@@ -101,7 +101,8 @@ There is no visitor-facing Worker, database connection or runtime API.
 
 The logical key for a milestone is agency, project ID and position in the organizer’s
 list. Store the threshold as a number in thousands of yen and retain the source's
-plain-text Japanese description of the unlock. Preserve tied amounts in source order.
+plain-text Japanese description of the unlock. Join unlocks at the same threshold
+in source order with ` + `, as specified in the [D1 schema](2026-12-26-spec-d1_milestones.md).
 When an amount is not divisible by 1,000, preserve its fractional thousand-yen value.
 Convert reviewed final-goal candidates to whole yen for the snapshot's `finalGoalYen`.
 Technical keys and revision

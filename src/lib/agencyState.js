@@ -18,13 +18,12 @@ export function createAgencyState(view) {
 		page: 1,
 		secondary: [],
 		metric: '人数',
-		priceSortBasis: 'value',
+		priceSortBasis: 'order',
+		listingOrder: false,
 		hidden: [],
 		open: [],
 		stripe: true,
 		showLogo: true,
-		bars: false,
-		barLegend: true,
 		year: '',
 		type: ''
 	};

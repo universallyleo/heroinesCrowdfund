@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "914744",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "卒業公演開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 400,
+      "unlock": "卒業衣装制作"
+    },
+    {
+      "amountThousandYen": 600,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 900,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "フラワースタンドアップグレード②"
+    }
+  ]
+}

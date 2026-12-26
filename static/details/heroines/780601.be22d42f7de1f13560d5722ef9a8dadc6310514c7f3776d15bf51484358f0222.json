@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "780601",
+  "milestones": [
+    {
+      "amountThousandYen": 100,
+      "unlock": "生誕開催！フラワースタンド設置"
+    },
+    {
+      "amountThousandYen": 300,
+      "unlock": "生誕衣装制作"
+    },
+    {
+      "amountThousandYen": 500,
+      "unlock": "フラスタアップグレード①"
+    },
+    {
+      "amountThousandYen": 700,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1100,
+      "unlock": "生誕オリジナル曲制作"
+    },
+    {
+      "amountThousandYen": 1200,
+      "unlock": "メンバー衣装(市販のもの)"
+    },
+    {
+      "amountThousandYen": 1400,
+      "unlock": "フラスタアップグレード②"
+    },
+    {
+      "amountThousandYen": 1600,
+      "unlock": "舞台装飾アップグレード②"
+    },
+    {
+      "amountThousandYen": 1800,
+      "unlock": "フラスタアップグレード③"
+    },
+    {
+      "amountThousandYen": 2000,
+      "unlock": "フラスタアップグレード④"
+    },
+    {
+      "amountThousandYen": 2700,
+      "unlock": "生誕オリジナル曲MV制作"
+    }
+  ]
+}

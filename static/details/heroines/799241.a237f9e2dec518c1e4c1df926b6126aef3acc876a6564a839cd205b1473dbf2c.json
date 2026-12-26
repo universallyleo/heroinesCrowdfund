@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "799241",
+  "milestones": [
+    {
+      "amountThousandYen": 200,
+      "unlock": "卒業衣装制作"
+    },
+    {
+      "amountThousandYen": 800,
+      "unlock": "卒業公演のフラワースタンド"
+    },
+    {
+      "amountThousandYen": 1200,
+      "unlock": "卒業公演ソロ曲制作"
+    }
+  ]
+}
