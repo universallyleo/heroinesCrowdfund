@@ -8,7 +8,8 @@ against SQLite. The [GitHub connection check](https://github.com/universallyleo/
 verified access to the empty table in `idol-crowdfund`. The
 [initial import](https://github.com/universallyleo/heroinesCrowdfund/actions/runs/51973203165)
 stored 2,892 rows and verified all 365 static exports against the local files.
-Connecting D1 exports to the release workflow remains pending.
+The feature-branch Pages workflow now exports pinned D1 revisions after the site build.
+Its GitHub execution and production deployment remain pending.
 
 ## One database, one application table
 

@@ -16,6 +16,9 @@ on:
         required: false
         type: string
         default: ''
+    secrets:
+      CLOUDFLARE_D1_READ_TOKEN:
+        required: true
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
     inputs:
@@ -63,6 +66,18 @@ jobs:
         env:
           BASE_PATH: '/${{ github.event.repository.name }}'
         run: bun run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Export pinned milestones from D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: python scrape_data/export_d1_milestones.py
 
       - name: Upload Artifacts
         uses: actions/upload-pages-artifact@v5

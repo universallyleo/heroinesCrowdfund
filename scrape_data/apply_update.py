@@ -177,6 +177,17 @@ def main() -> int:
                 result['backup'] = str(destination)
             else:
                 result['metadata_backup'] = str(destination)
+    if args.publish and result['backup']:
+        agency = resolve_agency(args.agency, args.repo_root)
+        backup_root = args.repo_root / agency['backupRoot']
+        backup_root.mkdir(parents=True, exist_ok=True)
+        stem = f'backup_at_{args.backup_stamp}_run{args.run_id}_attempt{args.attempt}'
+        manifest_source = f'src/lib/data/agencies/{args.agency}/milestone-revisions.json'
+        manifest_backup = backup_root / (stem + '.milestones.json')
+        original = subprocess.check_output(['git', 'show', f'HEAD:{manifest_source}'], cwd=args.repo_root)
+        with manifest_backup.open('xb') as output:
+            output.write(original)
+        result['changed_paths'].append(str(manifest_backup))
     result['changed_paths'] = list(dict.fromkeys(result['changed_paths'] + reviewed_changes))
     commit_sha = None
     if args.publish and result['changed_paths']:

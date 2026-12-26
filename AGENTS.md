@@ -1,5 +1,9 @@
 # Project reference
 
+Start with [the agent handover](docs/agent_handover.md) for the current branch status,
+design decisions, scrape review procedure and D1 release and recovery workflow. Consult
+[README](README.md) for the checklist and the linked specifications for full details.
+
 Japanese SPA summarizing idol crowdfunding projects from CAMPFIRE, with separate agency snapshots.
 The catalogue groups idol crowdfunding projects by agency. HEROINES is the public-known
 name and imaginate the company name for the same agency; they are not separate agencies.
@@ -110,6 +114,8 @@ runtime database API or LLM integration.
 | `scrape_data/backfill_milestones.py`, `build_goal_samples.py` | Historical collection and feature-branch goal preview generation.       |
 | `scrape_data/migrate_milestones.py`, `milestones.sql` | Local SQLite preview and versioned JSON exports in ignored `scrape_data/milestone-local/`. |
 | `scrape_data/reviewed_milestone_updates.py`                | Publishes explicitly reviewed agency milestone files to D1 during the manual update. |
+| `scrape_data/export_d1_milestones.py`                      | Exports pinned D1 revisions into Pages build output with integrity checks.   |
+| `scrape_data/d1_backup.py`, `.github/workflows/d1-backup.yml` | D1 backup and non-overwriting restoration, including historical revisions. |
 | `src/lib/data/goal-samples/`                              | Separate yen-valued candidate-goal overlays for the feature-branch preview. |
 | `src/lib/data/project-notes/heroines.json`                 | User-provided project notes displayed in the relevant expanded breakdowns.   |
 | `scrape_data/apply_update.py`                             | Applies staged files, creates backups, commits, and pushes database updates. |
@@ -144,7 +150,8 @@ runtime database API or LLM integration.
    Without `--publish`, application is local and performs no Git operations.
    With `--publish`, an optional committed `scrape_data/reviewed-milestones/<agency>.json`
    supplies explicitly reviewed milestone lists. New D1 revisions are read back before the matching
-   snapshot, manifest, metadata and static files are committed. Dry runs do not apply them.
+   snapshot, manifest, metadata and static files are committed. A D1 artifact backup precedes
+   reviewed updates. Snapshot backups include their matching milestone manifest. Dry runs do not apply them.
 5. Public record/metadata changes explicitly invoke `build.yml` at the pushed SHA. Progress-only
    updates do not rebuild. Dry runs upload reports/candidates without application, backups, or Git.
    Updates share repository-wide serialization. The build refuses an obsolete revision at deployment
@@ -153,13 +160,15 @@ runtime database API or LLM integration.
    `totalpatrons`, `averageFund`, `period`, and `ppTotal`, and returns independent `gpMap`, `mbSet`,
    and `yrSelection`. Raw cached records are not mutated. Zero supporters display `—` for the average.
    The member and funding header panels update their own draft/applied conditions independently;
-   on phones the ranking list and card view share a sorting sheet and filter sheet.
+   on phones the ranking list uses a sorting sheet and filter sheet. Project cards are
+   deferred pending redesign; PC display can be forced after a warning.
    The phone layout preference is held by the parent page for the current session.
    The desktop event filters remain in the event menu.
    The feature branch stores reviewed goals in agency snapshots and loads milestone details
    on demand from versioned files under `static/details/`, using agency revision manifests.
-   Those files were verified against D1 during initial import. Automatic D1 export during
-   the Pages build remains pending. Historical review data is not loaded in the browser.
+   Those files were verified against D1 during initial import. The feature-branch Pages
+   build exports the pinned revisions from D1 into its generated output. GitHub validation
+   and production deployment are pending. Historical review data is not loaded in the browser.
 7. The notebook remains a manual reference; historical scripts under `scrape_data/old/` are not
    part of this pipeline. For manual record corrections, update the matching metadata timestamp,
    validate, and rebuild. Changing scraping code alone does not change the app's snapshot.
@@ -214,6 +223,10 @@ The imaginate attribution link is not an additional automated discovery source.
   rewinding discovery; otherwise review/full-scan so checkpoints do not skip removed records.
   Legacy heroines backups remain under `src/lib/data/old/`; recover their verified content date
   from Git, or use `null` when unknown. Never substitute another agency's metadata/progress.
+- For milestone-enabled snapshots also restore the matching `.milestones.json` manifest.
+  The manual D1 backup/restore workflow preserves all D1 revisions in a GitHub artifact for
+  up to 90 days. Its restore adds missing rows and rejects conflicts without overwriting.
+  Restore matching Git snapshot/metadata/pins separately and rebuild current main.
 - Build recovery: `build.yml` has a manual `checkout-ref` input. Use current main (or a superseding
   revision containing the data commit); obsolete revisions are rejected before Pages deployment.
 

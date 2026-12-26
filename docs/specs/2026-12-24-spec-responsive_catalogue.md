@@ -19,7 +19,7 @@ The two header lines mirror the values in the cells beneath them.
 | Order | First header line                     | Second header line          | Row content                                      |
 | ----- | ------------------------------------- | --------------------------- | ------------------------------------------------ |
 | 1     | #                                     | Spans both lines            | Position in the filtered, sorted result          |
-| 2     | メンバー                              | Spans both lines            | Group logo, linked name and group                |
+| 2     | メンバー                              | Spans both lines            | Group logo, member, external-link icon and group |
 | 3     | 総支援額                              | 平均 / 人数                 | Reported total above average and supporter count |
 | 4     | クラファ期間                          | Spans both lines            | Start and end dates and elapsed days             |
 | 5     | リターン単価別の支援状況 and controls | Prices or ratio denominator | One metric per price or one segmented bar        |
@@ -68,7 +68,7 @@ same results. Keep the original snapshot immutable.
   in 1,000円 steps. Preview the matched count once per project. Keep apply and reset
   actions visible while options scroll.
 - Place group and member controls in the member column header, and the funding range
-  in the total-funding header. On phones expose equivalent controls above the cards.
+  in the total-funding header. On phones expose equivalent controls above the ranking list.
   Each panel applies or clears only its own criteria, keeping other drafts and applied
   filters intact. The funding panel accepts both numeric values and range sliders.
 - In the member panel offer group and member sorting, including a second sort key and
@@ -110,8 +110,8 @@ same results. Keep the original snapshot immutable.
 - Use the pinned member cell as the row header. Start at about 250 px wide and 68 px high.
   Show the member first in bold 17 px type, followed by the group in 13 px type.
   Allow wrapping between member names and between groups. Keep every name visible.
-- Make the logo and name area one CAMPFIRE link. Show the external-link indicator next to the name,
-  underline on hover or focus and include the event and year in the accessible link name.
+- Only the external-link icon opens the CAMPFIRE page. Place it before the group name,
+  with spacing between them, and include the event and year in its accessible link name.
 - Give 内訳 its own rightmost column with a button about 44 px wide, outside the member link.
   Label the column once with 内訳 in the table header. Use a down chevron while
   collapsed and an up chevron while expanded. Keep the control aligned across rows.
@@ -230,17 +230,13 @@ choose whether price arrows rank by the values or their ratios.
 - Changing the metric keeps the selected price and direction and reranks using
   unrounded values. Missing or undefined values stay last in both directions.
   Use the shared tie-breaking and numbering rules.
-- The optional 比較バー for 支援数 and 金額 is **off by default** in 詳細設定. When enabled, include the
-  explanation in the header control by default, with an independent toggle. Full width means the highest
-  value at that price across all filtered projects before pagination. Always retain
-  the number. Omit bars on missing offers.
-- In the mobile プロジェクトカード view keep the same metric selector and 表示列, with a compact grid of labelled
-  prices for counts and amounts. Include price, direction, リターン合計, 差額 and year in the sort picker.
+- The separate 比較バー for comparing each value against the highest value was removed
+  from the design and settings. The proportional distribution bar remains.
+- On mobile include price, direction, リターン合計, 差額 and year in the sort picker.
 
 ### Ratio display
 
 - Show the matching 支援数比 or 金額比 as one 100% stacked bar below the price values.
-  This ratio display is independent of the optional comparison bars.
   Use the question-mark control to describe the denominator. In ascending price order,
   give each segment its exact proportional width and a consistent colour for its price.
   Label each segment where the text fits with its price and percentage, for example `1万 38.6%`.
@@ -317,7 +313,7 @@ A project without a published list still supports 内訳.
 
 The [mobile catalogue specification](2026-12-26-spec-mobile_catalogue.md) defines
 the approved layouts and interactions below 960 px. Default to ランキング一覧.
-詳細設定 also offers プロジェクトカード and PC表示 with a warning before forcing
+詳細設定 also offers PC表示 with a warning before forcing
 the desktop table. Keep one active presentation and reuse the same filtered,
 sorted page across layout changes.
 
@@ -370,5 +366,5 @@ Also defer 指定額以上を合算. All initial reward columns represent exact 
 Verify at 320, 390, 768, 1,000, 1,366 and 1,920 px widths, including long collaboration names,
 eight-digit totals, keyboard navigation, large text and switching agencies with an unapplied draft.
 Check the on-screen keyboard on iOS and Android, screen reader labels and focus return. Confirm
-that no horizontal swipe is needed for the phone cards or reward rows. Compare result order,
+that no horizontal swipe is needed for the phone ranking list or its reward details. Compare result order,
 counts and pagination across layouts using the same inputs.

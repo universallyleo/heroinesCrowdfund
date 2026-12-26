@@ -87,6 +87,28 @@ jobs:
           path: ${{ env.OUTPUT_DIR }}
           if-no-files-found: ignore
 
+      - name: Back up D1 before reviewed updates
+        id: d1_backup
+        if: ${{ success() && !inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: |
+          if [[ -f "scrape_data/reviewed-milestones/$AGENCY.json" ]]; then
+            python scrape_data/d1_backup.py backup "$RUNNER_TEMP/d1-backup.json"
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preserve D1 backup
+        if: ${{ steps.d1_backup.outputs.created == 'true' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: d1-milestones-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/d1-backup.json
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Apply staged data and push
         id: apply
         if: ${{ success() && !inputs.dry_run }}
@@ -109,3 +131,5 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       checkout-ref: ${{ needs.scrape.outputs.commit_sha }}
+    secrets:
+      CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}

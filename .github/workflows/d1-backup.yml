@@ -1,0 +1,74 @@
+name: Back up or restore D1 milestones
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'バックアップまたは復元（復元は既存の異なるデータを上書きしません）'
+        type: choice
+        options: [backup, restore]
+        required: true
+        default: backup
+      run_id:
+        description: '復元時のバックアップ元の実行 ID'
+        type: string
+        required: false
+      artifact_name:
+        description: '復元するバックアップの名前（d1-milestones-...）'
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: scrape-data
+  cancel-in-progress: false
+jobs:
+  backup_or_restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Validate the selected backup
+        if: ${{ inputs.action == 'restore' }}
+        env:
+          SELECTED_RUN: ${{ inputs.run_id }}
+          SELECTED_ARTIFACT: ${{ inputs.artifact_name }}
+        run: |
+          [[ "$SELECTED_RUN" =~ ^[0-9]+$ ]] || { echo "Invalid backup run ID"; exit 1; }
+          [[ "$SELECTED_ARTIFACT" =~ ^d1-milestones-[0-9]+-[0-9]+$ ]] || { echo "Invalid backup name"; exit 1; }
+      - name: Download the selected backup
+        if: ${{ inputs.action == 'restore' }}
+        uses: actions/download-artifact@v5
+        with:
+          name: ${{ inputs.artifact_name }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/d1-restore
+      - name: Back up D1
+        if: ${{ inputs.action == 'backup' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: python scrape_data/d1_backup.py backup "$RUNNER_TEMP/d1-backup.json"
+      - name: Preserve backup
+        if: ${{ inputs.action == 'backup' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: d1-milestones-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/d1-backup.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Restore and verify backup
+        if: ${{ inputs.action == 'restore' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+          CLOUDFLARE_D1_WRITE_TOKEN: ${{ secrets.CLOUDFLARE_D1_WRITE_TOKEN }}
+        run: python scrape_data/d1_backup.py restore "$RUNNER_TEMP/d1-restore/d1-backup.json"
