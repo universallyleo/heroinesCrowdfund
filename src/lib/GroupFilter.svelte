@@ -43,16 +43,36 @@
 </div>
 
 <style>
+	.label-inline {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--ink, var(--text));
+	}
+	.label-inline span {
+		margin-right: auto;
+	}
+	.reset-gp {
+		border: 0;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		cursor: pointer;
+		padding: 2px 0;
+	}
+	.reset-gp-inactive {
+		color: var(--muted);
+	}
 	.group-filter {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		max-height: 20em;
+		max-height: 13em;
 		overflow-y: auto;
-		border: 1px solid var(--border);
+		border: 1px solid var(--line, var(--border));
 		border-radius: 6px;
 		padding: 4px;
-		background: var(--bg);
+		background: var(--surface, var(--panel));
 	}
 
 	.group-item {
@@ -61,24 +81,24 @@
 		padding: 4px 4px;
 		cursor: pointer;
 		border-radius: 4px;
-		font-size: 0.9rem;
+		font-size: 13px;
 		transition: background 0.1s;
 		user-select: none;
 	}
 
 	.group-item:hover {
-		background: var(--bg-emph);
+		background: var(--highlight, var(--bg-emph));
 	}
 
 	.group-item.active {
-		background: var(--bg-emph2);
-		font-weight: bold;
+		background: var(--head, var(--bg-emph2));
 	}
 
 	.group-item input {
 		width: auto !important;
 		margin-right: 6px;
 		cursor: pointer;
+		accent-color: var(--accent);
 	}
 
 	.name {
@@ -92,7 +112,7 @@
 		font-size: 0.75rem;
 		color: var(--muted);
 		margin-left: 8px;
-		background: var(--panel);
+		background: var(--surface, var(--panel));
 		padding: 1px 3px;
 		border-radius: 1px;
 		min-width: 1.2em;

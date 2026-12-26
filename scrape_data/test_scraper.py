@@ -110,6 +110,37 @@ class ScraperParsingTests(unittest.TestCase):
         self.assertIsNone(result["finalGoalThousandYen"])
         self.assertTrue(any("differs" in warning for warning in result["warnings"]))
 
+    def test_milestone_candidates_handle_wide_heading_and_preserve_malformed_amounts(self):
+        html = '''<div class="fr-view"><p>表示金額　　　　　　　　達成報酬</p>
+          <p>¥100,000〜開催</p><p>¥700.000〜衣装</p>
+          <p>¥1,000,000〜舞台</p><p>¥1,000,000以上は追加演出</p></div>'''
+        result = parse_candidates(html, "42")
+        self.assertEqual(result["finalGoalThousandYen"], 1000)
+        self.assertEqual(result["finalGoalSourceText"], "¥1,000,000以上は追加演出")
+        self.assertEqual(result["unparsedLines"], ["¥700.000〜衣装"])
+        self.assertNotIn(0.7, [item["amountThousandYen"] for item in result["milestones"]])
+
+    def test_milestone_candidates_support_line_breaks_bare_yen_and_closing_usage(self):
+        html = '''<div class="fr-view"><p>表示金額　達成報酬<br>
+          100,000〜開催<br>400,000〜衣装<br>
+          500,000〜舞台装飾のアップグレードに使用させていただきます</p></div>'''
+        result = parse_candidates(html, "42")
+        self.assertEqual(result["milestones"], [
+            {"amountThousandYen": 100, "unlock": "開催"},
+            {"amountThousandYen": 400, "unlock": "衣装"},
+        ])
+        self.assertEqual(result["finalGoalThousandYen"], 500)
+        self.assertEqual(result["finalGoalReason"], "closing_usage_statement")
+
+    def test_milestone_candidates_keep_inline_notes_and_use_last_achievement(self):
+        html = '''<div class="fr-view"><p>表示金額 達成報酬</p>
+          <p>¥100,000〜開催</p><p>※達成後の追加条件</p><p>¥500,000〜衣装</p></div>'''
+        result = parse_candidates(html, "42")
+        self.assertEqual([item["amountThousandYen"] for item in result["milestones"]], [100, 500])
+        self.assertEqual(result["annotations"][0]["text"], "※達成後の追加条件")
+        self.assertEqual(result["finalGoalThousandYen"], 500)
+        self.assertEqual(result["finalGoalReason"], "highest_listed_achievement")
+
     def test_parse_subject_supports_bracket_variants_and_joint_members(self):
         self.assertEqual(
             parse_subject("iLiFE!／＜向日えな＞生誕祭応援プロジェクト"),

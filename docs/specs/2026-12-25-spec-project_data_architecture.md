@@ -51,8 +51,9 @@ also have no bearing on the stated final goal.
 2. For heroines/imaginate, read the amount in the closing threshold statement,
    for example `¥8,600,000以上ご支援いただいた場合は…`. The stored value is
    `8600000`. Allow equivalent phrasing, including an extra 〜 or を.
-   Where an organizer clearly ends the list with a final unlock and no closing
-   statement, use that final threshold. Check each agency’s wording independently.
+   A final `¥…〜` sentence describing how additional funding will be used also
+   establishes the threshold, even without 以上. When there is no separate closing
+   statement, use the highest listed achievement. Check each agency’s wording independently.
 3. A closing explanation of how excess funding will be used can repeat the last
    threshold. Count the actual unlock once. Preserve multiple distinct unlocks
    at an identical threshold. A repeated threshold alone cannot establish a duplicate.
@@ -60,6 +61,10 @@ also have no bearing on the stated final goal.
    intended endpoint is ambiguous, flag it for review. Preserve any verified value.
    Otherwise leave it unknown. Never substitute a platform target or infer a goal
    from unrelated yen amounts elsewhere on the page.
+
+For [project 671658](https://camp-fire.jp/projects/671658/view), the user chose the
+listed 2,300,000円 achievement over the conflicting 2,100,000円 closing statement.
+Keep both source statements and the confirmation in the review data.
 
 Use these source examples as acceptance cases for collection. They are independent
 of whether a project raised enough to reach the final threshold.

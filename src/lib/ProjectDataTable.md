@@ -29,10 +29,12 @@ keys. Missing mappings leave the member name visible without an image.
 | `rows`           | Processed project rows. The parent may apply group, member and funding filters first. |
 | `agencyId`       | Stable agency identifier used to scope detail keys. Defaults to `heroines`.           |
 | `logos`          | Optional map from primary group names to logo URLs.                                   |
+| `projectNotes`   | Optional map from project ID to an object with a `text` note shown in 内訳.           |
 | `tableState`     | Optional bindable state object. If omitted, the component owns its own state.         |
 | `loadMilestones` | Optional asynchronous function receiving `{ agencyId, projectId, row }`.              |
 | `eventRows`      | Optional complete agency rows used to populate the event filter choices.              |
 | `onEventApply`   | Optional callback receiving the applied year and type.                                |
+| `filterView`     | Optional processed agency view enabling group, member and funding header panels.      |
 
 The rows must have unique CAMPFIRE project URLs, `total`, `pricePatrons`,
 `eventYear`, `start`, `end`, and the processed `member`, `group`,
@@ -43,8 +45,14 @@ order because it is also the final tie-breaker.
 The component handles sorting, pagination, year/type filters, reward display modes,
 visible prices, expansion and display settings. The catalogue's parent applies
 group, member and funding filters and coordinates their draft/applied state with
-the table's event filters. Pass an already filtered `rows` array, supply the full
-agency rows as `eventRows`, and reset `tableState.page` when applying a parent filter.
+the table's event filters. To enable the column panels, pass `filterView={view}`
+and a bindable state initialized by `createAgencyState(view)`; the parent must pass
+rows filtered from `tableState.applied`. Supply the full agency rows as `eventRows`.
+Each panel applies or clears only its own conditions and resets the page.
+Each reward group shows per-price counts or amounts above the matching ratio bar;
+the price-sort menu separately selects value or ratio as the sorting basis.
+The member panel can restore the original project order or sort by group and member with independent directions. A
+collaboration sorts by its first listed group. The footer shows the active sort order.
 
 When maintaining independent sessions for agencies, keep one reactive
 `tableState` object per agency and remount the component with a keyed block

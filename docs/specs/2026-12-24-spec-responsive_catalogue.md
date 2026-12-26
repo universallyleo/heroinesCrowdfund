@@ -16,22 +16,25 @@ Keep the project identity in view while comparing total funding, individual rewa
 prices and the amount attributable to rewards. Each project occupies one numbered row.
 The two header lines mirror the values in the cells beneath them.
 
-| Order | First header line                     | Second header line          | Row content                                                 |
-| ----- | ------------------------------------- | --------------------------- | ----------------------------------------------------------- |
-| 1     | #                                     | Spans both lines            | Position in the filtered, sorted result                     |
-| 2     | メンバー                              | Spans both lines            | Group logo, linked name and group                           |
-| 3     | 総支援額                              | 平均 / 人数                 | Reported total above average and supporter count            |
-| 4     | クラファ期間                          | Spans both lines            | Start and end dates and elapsed days                        |
-| 5     | リターン単価別の支援状況 and controls | Prices or ratio denominator | One metric per price or one segmented bar                   |
-| 6     | リターン合計                          | 差額                        | Reward subtotal above the difference                        |
-| 7     | イベント                              | Spans both lines            | Event year and type                                         |
-| 8     | 最終目標額                            | Spans both lines            | Final project goal in yen                                   |
-| 9     | 内訳                                  | Spans both lines            | Disclosure icon at the right edge                           |
+| Order | First header line                     | Second header line          | Row content                                      |
+| ----- | ------------------------------------- | --------------------------- | ------------------------------------------------ |
+| 1     | #                                     | Spans both lines            | Position in the filtered, sorted result          |
+| 2     | メンバー                              | Spans both lines            | Group logo, linked name and group                |
+| 3     | 総支援額                              | 平均 / 人数                 | Reported total above average and supporter count |
+| 4     | クラファ期間                          | Spans both lines            | Start and end dates and elapsed days             |
+| 5     | リターン単価別の支援状況 and controls | Prices or ratio denominator | One metric per price or one segmented bar        |
+| 6     | リターン合計                          | 差額                        | Reward subtotal above the difference             |
+| 7     | イベント                              | Spans both lines            | Event year and type                              |
+| 8     | 最終目標額                            | Spans both lines            | Final project goal in yen                        |
+| 9     | 内訳                                  | Spans both lines            | Disclosure icon at the right edge                |
 
 Keep the first two columns pinned on desktop. Keep the header aligned with the price
 cells when the user changes the metric, filter or visible columns. Give the remaining
 columns enough room for full amounts. Switch to the compact layout before labels or
 numbers overlap. A project can expand across the table beneath its own row.
+Center the table when it is narrower than the viewport, and use subtle separators
+after the member column and around the reward group. On a long table, provide a
+floating control that returns to the table header.
 
 The [early funding study](../prototypes/funding-row.html) illustrates logo placement
 and shading. Its project-photo watermark is superseded by the decision below, as are
@@ -64,6 +67,13 @@ same results. Keep the original snapshot immutable.
   any listed member of a joint project where applicable. Use inclusive funding bounds
   in 1,000円 steps. Preview the matched count once per project. Keep apply and reset
   actions visible while options scroll.
+- Place group and member controls in the member column header, and the funding range
+  in the total-funding header. On phones expose equivalent controls above the cards.
+  Each panel applies or clears only its own criteria, keeping other drafts and applied
+  filters intact. The funding panel accepts both numeric values and range sliders.
+- In the member panel offer group and member sorting, including a second sort key and
+  independent directions. Sort a collaboration by its first listed group and retain
+  unrelated tie-breakers. Show the active order in the footer.
 - Apply and reset return to page 1. Reset clears project filters while retaining page
   size and any valid sort. Preserve the page-size choices 5, 10, 20, 50, 100, 200,
   300 and 全件（ALL）. 全件 shows every matching project on one page.
@@ -147,6 +157,12 @@ and supporters. Sort by the unrounded average. Display — for an undefined aver
   For [白空こあい](https://camp-fire.jp/projects/977796/view) the cell reads
   **8,600,000円**. Ignore the platform’s 100% goal. The table never needs to fetch
   or inspect the list of unlocks to show, sort or compare the final amount.
+- Below a known final goal, show reported total funding divided by the final goal
+  as a color-coded achievement percentage. Leave it absent if the goal is missing or zero.
+  Use the six bands `<75%`, `75–<110%`, `110–<140%`, `140–<190%`,
+  `190–250%` and `>250%`, using `#ffffb2`, `#fed976`, `#feb24c`, `#fd8d3c`,
+  `#f03b20` and `#bd0026`, respectively.
+- Distinguish non-birthday event types with restrained colors adapted to each theme.
 - Place クラファ期間 immediately before the reward comparison. Keep the start and end dates and elapsed day count there.
   Sort by elapsed calendar days using the existing UTC day calculation.
 
@@ -186,12 +202,17 @@ currency in the accessible label. For ratios use one full-width comparison cell 
 
 ### Header and cells
 
+Each project shows the per-price values on the first line and the corresponding
+ratio distribution immediately below. The display selector has two choices:
+支援数 with 支援数比, and 金額（千円） with 金額比. The sort controls separately
+choose whether price arrows rank by the values or their ratios.
+
 | Shared metric | Value per project at one exact price                                          |
 | ------------- | ----------------------------------------------------------------------------- |
 | 支援数        | Default. Sum the recorded counts for this price.                              |
 | 金額（千円）  | Unit price times count, displayed in thousands of yen. Use exact yen in 内訳. |
-| 支援数比（%） | Count divided by the sum of all reward counts on this project.                |
-| 金額比（%）   | Amount divided by this project's full リターン合計.                           |
+| 支援数比（%） | The bar paired with 支援数: count divided by all reward counts.               |
+| 金額比（%）   | The bar paired with 金額: amount divided by the full リターン合計.            |
 
 - Provide a question-mark control in the reward header for the percentage denominators,
   zero support and unavailable reward prices.
@@ -218,11 +239,12 @@ currency in the accessible label. For ratios use one full-width comparison cell 
 
 ### Ratio display
 
-- 支援数比 and 金額比 replace the price subcolumns with one 100% stacked bar per project.
-  It is the ratio display itself, independent of the optional comparison bars.
+- Show the matching 支援数比 or 金額比 as one 100% stacked bar below the price values.
+  This ratio display is independent of the optional comparison bars.
   Use the question-mark control to describe the denominator. In ascending price order,
   give each segment its exact proportional width and a consistent colour for its price.
   Label each segment where the text fits with its price and percentage, for example `1万 38.6%`.
+- For a six-price bar, use `#a8cbdc` for the third-lowest price and its legend label.
 - Show visible prices and percentages in a color-matched list below the bar,
   distributed evenly across its width with separators. Hide in-bar text when it
   cannot fit. Keep thin segments proportional. Never widen them for text.
@@ -231,8 +253,8 @@ currency in the accessible label. For ratios use one full-width comparison cell 
   for the full distribution without requiring hover or relying on colour.
 - Combine manually hidden prices into a final neutral 非表示分 segment labelled with
   their combined share. The displayed percentages keep the same denominators.
-  内訳 still shows every price. In ratio mode 並べ替え reveals a price picker in
-  the group header so the user can rank projects by a specific price's share.
+  内訳 still shows every price. 並べ替え chooses the value or ratio as the sort basis;
+  on phones it also provides a price picker.
 
 ## Event menu
 

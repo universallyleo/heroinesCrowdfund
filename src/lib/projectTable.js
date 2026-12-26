@@ -40,6 +40,10 @@ export function getValue(row, key, metric) {
 	switch (key) {
 		case 'member':
 			return row.member ?? row.subject?.member ?? '';
+		case 'group': {
+			const groups = row.group ?? row.subject?.group ?? '';
+			return Array.isArray(groups) ? (groups[0] ?? '') : String(groups).split(/[/／]/)[0].trim();
+		}
 		case 'total':
 			return row.total;
 		case 'average':

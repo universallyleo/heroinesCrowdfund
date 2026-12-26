@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+  <title id="title">リターン割合バーの色見本</title>
+  <desc id="desc">現在と提案の6色。1万円の色のみ、#d1e5f0 から #a8cbdc に少し濃く変更します。</desc>
+  <rect width="900" height="220" rx="8" fill="#fff"/>
+  <g font-family="Arial, 'Yu Gothic UI', sans-serif" font-size="15" fill="#27374b">
+    <text x="16" y="29">現在</text>
+    <text x="16" y="123">提案</text>
+  </g>
+  <g transform="translate(92 10)">
+    <rect width="125" height="38" fill="#2166ac"/><rect x="125" width="125" height="38" fill="#67a9cf"/><rect x="250" width="125" height="38" fill="#d1e5f0"/><rect x="375" width="125" height="38" fill="#fddbc7"/><rect x="500" width="125" height="38" fill="#ef8a62"/><rect x="625" width="125" height="38" fill="#b2182b"/>
+    <g font-family="Arial, 'Yu Gothic UI', sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle"><text x="62" y="19" fill="#fff">3千</text><text x="187" y="19" fill="#172235">6千</text><text x="312" y="19" fill="#172235">1万</text><text x="437" y="19" fill="#172235">5万</text><text x="562" y="19" fill="#172235">10万</text><text x="687" y="19" fill="#fff">30万</text></g>
+    <g font-family="Arial, 'Yu Gothic UI', sans-serif" font-size="13" text-anchor="middle"><text x="62" y="58" fill="#2166ac">3千 7.0%</text><text x="187" y="58" fill="#67a9cf">6千 2.0%</text><text x="312" y="58" fill="#d1e5f0">1万 67.7%</text><text x="437" y="58" fill="#fddbc7">5万 16.4%</text><text x="562" y="58" fill="#ef8a62">10万 4.5%</text><text x="687" y="58" fill="#b2182b">30万 2.5%</text></g>
+    <path d="M125 44v20m125-20v20m125-20v20m125-20v20m125-20v20" stroke="#dce3ec"/>
+    <text x="312" y="78" text-anchor="middle" fill="#506078" font-family="Arial, sans-serif" font-size="12">#d1e5f0</text>
+  </g>
+  <g transform="translate(92 104)">
+    <rect width="125" height="38" fill="#2166ac"/><rect x="125" width="125" height="38" fill="#67a9cf"/><rect x="250" width="125" height="38" fill="#a8cbdc"/><rect x="375" width="125" height="38" fill="#fddbc7"/><rect x="500" width="125" height="38" fill="#ef8a62"/><rect x="625" width="125" height="38" fill="#b2182b"/>
+    <g font-family="Arial, 'Yu Gothic UI', sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle"><text x="62" y="19" fill="#fff">3千</text><text x="187" y="19" fill="#172235">6千</text><text x="312" y="19" fill="#172235">1万</text><text x="437" y="19" fill="#172235">5万</text><text x="562" y="19" fill="#172235">10万</text><text x="687" y="19" fill="#fff">30万</text></g>
+    <g font-family="Arial, 'Yu Gothic UI', sans-serif" font-size="13" text-anchor="middle"><text x="62" y="58" fill="#2166ac">3千 7.0%</text><text x="187" y="58" fill="#67a9cf">6千 2.0%</text><text x="312" y="58" fill="#a8cbdc">1万 67.7%</text><text x="437" y="58" fill="#fddbc7">5万 16.4%</text><text x="562" y="58" fill="#ef8a62">10万 4.5%</text><text x="687" y="58" fill="#b2182b">30万 2.5%</text></g>
+    <path d="M125 44v20m125-20v20m125-20v20m125-20v20m125-20v20" stroke="#dce3ec"/>
+    <text x="312" y="78" text-anchor="middle" fill="#506078" font-family="Arial, sans-serif" font-size="12">#a8cbdc</text>
+  </g>
+</svg>

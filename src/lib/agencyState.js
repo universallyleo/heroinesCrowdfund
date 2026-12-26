@@ -18,6 +18,7 @@ export function createAgencyState(view) {
 		page: 1,
 		secondary: [],
 		metric: '人数',
+		priceSortBasis: 'value',
 		hidden: [],
 		open: [],
 		stripe: true,
@@ -51,6 +52,24 @@ export function applyEventFilters(state, year, type) {
 	state.draft = { ...state.draft, year, type };
 	state.year = year;
 	state.type = type;
+	state.page = 1;
+}
+export function applyMemberFilters(state) {
+	state.applied = { ...state.applied, groups: [...state.draft.groups], member: state.draft.member };
+	state.page = 1;
+}
+export function applyFundingFilters(state, view) {
+	const { minFund, maxFund } = state.draft;
+	const bounds = createAgencyState(view).draft;
+	if (
+		!Number.isInteger(minFund) ||
+		!Number.isInteger(maxFund) ||
+		minFund < bounds.minFund ||
+		maxFund > bounds.maxFund ||
+		minFund > maxFund
+	)
+		throw new Error('支援額の範囲を確認してください。最小値は最大値以下にしてください。');
+	state.applied = { ...state.applied, minFund, maxFund };
 	state.page = 1;
 }
 export function filterAgencyRows(rows, filters) {

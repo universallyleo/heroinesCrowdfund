@@ -85,7 +85,7 @@ database service, runtime data API, or LLM integration.
 | `src/lib/procData.js`                                     | Pure per-snapshot rows/indexes; money and UTC calendar-day formatting.       |
 | `src/lib/agencies.js`, `agencyCatalog.js`                 | Registry imports, lazy/cached loading, stale-result protection, Japan dates. |
 | `src/lib/agencyState.js`                                  | Independent draft/applied filters, defaults/reset, pure row selection.       |
-| `src/lib/AgencyProjects.svelte`                           | Keyed table/filter subtree, logo mapping and per-agency state.               |
+| `src/lib/AgencyProjects.svelte`                           | Keyed table subtree, logo mapping and per-agency filtering state.            |
 | `src/lib/ProjectDataTable.svelte`, `projectTable.js`      | Responsive table, reward calculations, sorting and display settings.         |
 | `src/lib/data/agencies.json`                              | Registry consumed by JS and Python.                                          |
 | `src/lib/data/agencies/*/metadata.json`                   | Agency ownership and last record-content update timestamp.                   |
@@ -95,13 +95,17 @@ database service, runtime data API, or LLM integration.
 | `scrape_data/summarize_report.py`                         | GitHub coverage warnings and run summary.                                    |
 | `scrape_data/progress/madsink.json`                       | MAD’S iNK checkpoints and pending projects.                                  |
 | `src/lib/data/heroinesCF.json`                            | Dataset bundled into the app. Filename is not a freshness guarantee.         |
-| `src/lib/ProjectSelector.svelte`                          | Group, member, event-year, and funding-range filters; apply/reset actions.   |
+| `src/lib/ProjectSelector.svelte`                          | Legacy standalone filter sidebar; not rendered by the integrated table.      |
 | `src/lib/GroupFilter.svelte`                              | Group checkboxes and project counts.                                         |
 | `src/lib/*Cell.svelte`, `ThSortCustom.svelte`             | Cell rendering and sortable headers.                                         |
 | `src/lib/ProjectOverview.svelte`                          | Unused view-switch placeholder.                                              |
 | `src/lib/assets/`, `static/`                              | Imported images/icons and static-file directory.                             |
 | `scrape_data/scraper.py`                                  | Automated listing discovery, project parsing, validation, and staged output. |
 | `scrape_data/milestones.py`                               | Review-only milestone extraction from project descriptions, in thousand yen. |
+| `scrape_data/milestone-research/`                         | Separate historical candidates, source lines and user-confirmed corrections. |
+| `scrape_data/backfill_milestones.py`, `build_goal_samples.py` | Historical collection and feature-branch goal preview generation.       |
+| `src/lib/data/goal-samples/`                              | Separate yen-valued candidate-goal overlays for the feature-branch preview. |
+| `src/lib/data/project-notes/heroines.json`                 | User-provided project notes displayed in the relevant expanded breakdowns.   |
 | `scrape_data/apply_update.py`                             | Applies staged files, creates backups, commits, and pushes database updates. |
 | `scrape_data/scrape_progress.json`                        | Committed checkpoint and pending-project state.                              |
 | `scrape_data/test_*.py`                                   | Scraper and update-application tests run by the GitHub Action.               |
@@ -139,6 +143,11 @@ database service, runtime data API, or LLM integration.
 6. On selection, `processAgencyData(records)` keeps `per === '終了'`, flattens `subject`, derives
    `totalpatrons`, `averageFund`, `period`, and `ppTotal`, and returns independent `gpMap`, `mbSet`,
    and `yrSelection`. Raw cached records are not mutated. Zero supporters display `—` for the average.
+   The member and funding header panels update their own draft/applied conditions independently;
+   on phones their controls appear above the cards. Event filters remain in the event menu.
+   The feature branch overlays clearly labelled candidate goals from `goal-samples/` without
+   modifying agency snapshots. Historical milestone candidates are separate review data and
+   are not loaded in the browser. The preview is not the planned D1/static-export architecture.
 7. The notebook remains a manual reference; historical scripts under `scrape_data/old/` are not
    part of this pipeline. For manual record corrections, update the matching metadata timestamp,
    validate, and rebuild. Changing scraping code alone does not change the app's snapshot.

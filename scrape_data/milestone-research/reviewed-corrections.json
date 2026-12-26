@@ -1,0 +1,128 @@
+{
+  "955150": [
+    {
+      "sourceLine": "¥700.000　フラワースタンドアップグレード①",
+      "amountThousandYen": 700,
+      "unlock": "フラワースタンドアップグレード①",
+      "confirmedBy": "user"
+    }
+  ],
+  "949968": [
+    {
+      "sourceLine": "¥2,40,0000　舞台装飾アップグレード①",
+      "amountThousandYen": 2400,
+      "unlock": "舞台装飾アップグレード①",
+      "confirmedBy": "user"
+    }
+  ],
+  "957369": [
+    {
+      "sourceLine": "¥1000,000　舞台装飾",
+      "amountThousandYen": 1000,
+      "confirmedBy": "user",
+      "unlock": "舞台装飾"
+    },
+    {
+      "sourceLine": "¥1600,000　生誕オリジナルソロ曲",
+      "amountThousandYen": 1600,
+      "confirmedBy": "user",
+      "unlock": "生誕オリジナルソロ曲"
+    }
+  ],
+  "912881": [
+    {
+      "sourceLine": "¥1,20,0000  スタンドフラワーアップグレード②",
+      "amountThousandYen": 1200,
+      "confirmedBy": "user",
+      "unlock": "スタンドフラワーアップグレード②"
+    }
+  ],
+  "850362": [
+    {
+      "sourceLine": "¥1000,000   生誕オリジナルソロ楽曲制作",
+      "amountThousandYen": 1000,
+      "confirmedBy": "user",
+      "unlock": "生誕オリジナルソロ楽曲制作"
+    }
+  ],
+  "825991": [
+    {
+      "sourceLine": "¥30,000,00以降は各グレードアップ等に使用させていただきます。",
+      "amountThousandYen": 3000,
+      "confirmedBy": "user",
+      "kind": "closing"
+    }
+  ],
+  "671658": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥2,300,000〜   舞台装飾アップグレード②",
+      "amountThousandYen": 2300,
+      "confirmedBy": "user"
+    }
+  ],
+  "850343": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥4,900,000～以上ご支援いただいた場合フラワースタンドや舞台装飾のアップグレードに使用させていただきます。",
+      "amountThousandYen": 4900,
+      "confirmedBy": "user"
+    }
+  ],
+  "850302": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥1,300,000〜   スタンドフラワーや舞台装飾などのアップグレードへ使用させていただきます。",
+      "amountThousandYen": 1300,
+      "confirmedBy": "user"
+    }
+  ],
+  "842700": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥2,200,000〜　舞台装飾やスタンドフラワーのアップグレードに使用させていただきます。",
+      "amountThousandYen": 2200,
+      "confirmedBy": "user"
+    }
+  ],
+  "812518": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥1,100,000〜　生誕オリジナル曲制作",
+      "amountThousandYen": 1100,
+      "confirmedBy": "user"
+    }
+  ],
+  "812511": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥2,850,000～      フラワースタンドや舞台装飾のアップグレードに使用させていただきます。",
+      "amountThousandYen": 2850,
+      "confirmedBy": "user"
+    }
+  ],
+  "648765": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥1,000,000〜   ステージ装飾やメンバー希望の会場装飾などに充てさせていただます！",
+      "amountThousandYen": 1000,
+      "confirmedBy": "user"
+    }
+  ],
+  "645705": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥1,000,000〜",
+      "amountThousandYen": 1000,
+      "confirmedBy": "user"
+    }
+  ],
+  "830749": [
+    {
+      "kind": "finalGoal",
+      "sourceLine": "¥1,600,000以降は各グレードアップ等に使用させていただきます。",
+      "amountThousandYen": 1600,
+      "confirmedBy": "user"
+    }
+  ]
+}
