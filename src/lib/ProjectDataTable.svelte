@@ -1,6 +1,6 @@
 <script>
-	import { groupName } from './groupNames.js';
 	// @ts-nocheck
+	import { groupName } from './groupNames.js';
 	import { tick } from 'svelte';
 	import {
 		metricNames,
@@ -870,7 +870,7 @@
 						</button>
 						<div class="phone-identity">
 							{#if tableState.showLogo && logos[primaryGroup(row)]}<img src={logos[primaryGroup(row)]} alt="" loading="lazy" />{/if}
-								<div><strong>{member(row)}</strong><small><a class="phone-project-link" href={row.url} target="_blank" rel="noopener noreferrer" aria-label={member(row) + 'のCAMPFIREページを開く'}><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1M14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1"/></svg></a><span title={groups(row).map((group) => groupName(group)).join(' / ')}>{groups(row).map((group) => groupName(group, true)).join(' / ')}</span></small></div>
+							<div><strong>{member(row)}</strong><small><a class="phone-project-link" href={row.url} target="_blank" rel="noopener noreferrer" aria-label={member(row) + 'のCAMPFIREページを開く'}><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1M14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1"/></svg></a><span title={groups(row).map((group) => groupName(group)).join(' / ')}>{groups(row).map((group) => groupName(group, true)).join(' / ')}</span></small></div>
 						</div>
 						<div class="phone-figures">
 							<b class="phone-total" style:color={fundingColor(colorScheme, row.total).text} style:background={fundingColor(colorScheme, row.total).background}>{money(row.total)}</b>
