@@ -1,5 +1,42 @@
 [
   {
+    "url": "https://camp-fire.jp/projects/997305/view",
+    "title": "【闇牙アル生誕祭2027】応援プロジェクト",
+    "total": 2213123,
+    "rest": 63,
+    "per": "終了",
+    "pricePatrons": [
+      {
+        "price": 3000,
+        "patrons": 5
+      },
+      {
+        "price": 6000,
+        "patrons": 8
+      },
+      {
+        "price": 10000,
+        "patrons": 35
+      },
+      {
+        "price": 30000,
+        "patrons": 10
+      },
+      {
+        "price": 100000,
+        "patrons": 15
+      }
+    ],
+    "subject": {
+      "group": "madoromi",
+      "member": "闇牙アル",
+      "type": "生誕祭"
+    },
+    "start": "2026-11-18",
+    "end": "2026-12-21",
+    "eventYear": 2027
+  },
+  {
     "url": "https://camp-fire.jp/projects/991831/view",
     "title": "【紫魔法生誕祭2027】応援プロジェクト",
     "total": 1510131,
@@ -34,7 +71,8 @@
     },
     "start": "2026-11-13",
     "end": "2026-12-13",
-    "eventYear": 2027
+    "eventYear": 2027,
+    "finalGoalYen": 1500000
   },
   {
     "url": "https://camp-fire.jp/projects/989296/view",
@@ -180,7 +218,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI",
+      "group": "madoromi",
       "member": "堕嬢。",
       "type": "生誕祭"
     },
@@ -222,7 +260,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI/まっずぷりんす",
+      "group": "madoromi/まっずぷりんす",
       "member": "猿馬虎",
       "type": "生誕祭"
     },
@@ -298,7 +336,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI",
+      "group": "madoromi",
       "member": "月神キラ",
       "type": "生誕祭"
     },
@@ -416,7 +454,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI",
+      "group": "madoromi",
       "member": "深ゐ沼",
       "type": "生誕祭"
     },
@@ -922,7 +960,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI/まっずぷりんす",
+      "group": "madoromi/まっずぷりんす",
       "member": "猿馬虎",
       "type": "生誕祭"
     },
@@ -960,7 +998,7 @@
       }
     ],
     "subject": {
-      "group": "MADOROMI",
+      "group": "madoromi",
       "member": "深ゐ沼",
       "type": "生誕祭"
     },
