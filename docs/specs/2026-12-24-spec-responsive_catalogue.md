@@ -163,6 +163,10 @@ and supporters. Sort by the unrounded average. Display — for an undefined aver
   `190–250%` and `>250%`, using `#ffffb2`, `#fed976`, `#feb24c`, `#fd8d3c`,
   `#f03b20` and `#bd0026`, respectively.
 - Distinguish non-birthday event types with restrained colors adapted to each theme.
+- Configure funding, reward-price and goal-achievement colors independently for each
+  agency. MAD’S iNK uses funding thresholds of ¥1.6m, ¥3m and ¥10m and achievement
+  thresholds of 100%, 140% and 250%, with each boundary starting the higher band.
+  Its reward palette currently matches HEROINES while remaining separately configurable.
 - Place クラファ期間 immediately before the reward comparison. Keep the start and end dates and elapsed day count there.
   Sort by elapsed calendar days using the existing UTC day calculation.
 

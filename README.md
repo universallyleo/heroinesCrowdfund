@@ -26,6 +26,12 @@ CAMPFIRE の終了済みプロジェクトを事務所別に閲覧する日本�
 
 ### 最近完了した作業
 
+- [x] **事務所別の色設定** — 総支援額、リターン単価、目標達成率の色を事務所ごとに設定できるようにした。
+      MAD’S iNK の支援額は 160 万円・300 万円・1,000 万円、達成率は 100%・140%・250% で区分する。
+- [x] **色設定を含む GitHub 検証** — テスト、Pages 用ビルド、D1 の読み取りと出力を
+      [確認した](https://github.com/universallyleo/heroinesCrowdfund/actions/runs/52055757931)。
+      スマートフォン幅でのメンバー絞り込み、内訳、事務所切替後の設定復元も確認した。
+
 - [x] **D1 の隔離された書き込み・復元検証** — GitHub Actions で一時 D1 を作り、本番のバックアップから
       2,892 行を復元した。確認済み目標の更新・再実行・静的出力を確認し、一時 D1 を削除した。
       [実行結果](https://github.com/universallyleo/heroinesCrowdfund/actions/runs/52051648528)。
@@ -40,10 +46,10 @@ CAMPFIRE の終了済みプロジェクトを事務所別に閲覧する日本�
 - [x] **PC 版の未使用 CSS を整理** — 表示に使われていないセレクターを削除した。
 - [x] **マイルストーン更新と復旧の実装** — マイルストーンだけの変更も更新日時と再ビルドの対象にし、
       更新前に D1 全体をバックアップする。ローカルで旧版を含む 2,921 行の復元と 365 件の出力を照合した。
-      GitHub 上の実行確認は未実施。
+      後に GitHub の一時 D1 でも復旧・更新を確認した。
 - [x] **Pages ビルド時の D1 出力** — 一覧と版の対応表に基づき、D1 から静的内訳を生成する処理を追加した。
       ローカルのデータで 365 件を照合し、欠損・改変時に出力が失敗することを確認した。
-      GitHub 上での実行確認は未実施。
+      GitHub の機能ブランチでも読み取りと出力を確認した。
 - [x] **確認済みマイルストーンの更新処理** — 手動スクレイプ時に事務所別の確認済みファイルがあれば、
       D1 に新しい版を保存して読み戻し、一致した版だけを一覧・内訳に反映する。
       未確認の抽出候補はこれまで通りレポートに残し、ドライランでは D1 を変更しない。
@@ -60,7 +66,7 @@ CAMPFIRE の終了済みプロジェクトを事務所別に閲覧する日本�
       百宮みもの末尾の用途説明を除き、空詩かれんの 2 件は最終段階に原文の注記を追加した。
       達成内容 2,893 件を同額ごとにまとめ、移行対象は 2,892 行。削除済みの 2 件は対象外。
 - [x] **D1 接続確認** — [GitHub Actions](https://github.com/universallyleo/heroinesCrowdfund/actions/runs/51955386169)
-      から両方のキーで `idol-crowdfund` に接続し、読み取り用キーで空のテーブルを確認した。書き込みは未検証。
+      から両方のキーで `idol-crowdfund` に接続し、読み取り用キーで空のテーブルを確認した。書き込みは後に一時 D1 で検証した。
 - [x] **ローカル移行と静的出力** — 目標額 365 件を事務所別 JSON のコピーに反映した。
       同額の達成内容を原文順に ` + ` で結合し、SQLite に 2,892 行を保存して内訳用 JSON を 365 件出力した。
 - [x] **PC 版 UI/UX の最終確認** — ユーザーの確認により、現在の PC 版の表示と操作を確定した。
@@ -82,6 +88,7 @@ CAMPFIRE の終了済みプロジェクトを事務所別に閲覧する日本�
       詳細は[データ構成の変更](#データ構成の変更)を参照。
 - [ ] **モバイル版の受入確認** — 両事務所、画面幅、タッチ・キーボード操作、フィルターと状態復元を確認する。
 - [ ] **統合後の受入確認** — 両事務所で PC・モバイル間の表示切替、検索結果、順位、状態復元と内訳を確認する。
+- [ ] **公開前後の確認** — 実機での操作を確認し、マージ後に公開サイトと実際の手動更新を確認する。
 
 ### 1. 設計
 
@@ -140,7 +147,8 @@ PC 版・モバイル版の UI/UX は確認済みです。両事務所・モバ�
 
 [データ構成の仕様](docs/specs/2026-12-25-spec-project_data_architecture.md)に基づく
 別の作業項目です。D1 への初回保存と静的エクスポートの照合は完了しました。
-手動更新フローと Pages ビルドへの接続を機能ブランチに実装済みです。GitHub 上での実行検証は残っています。
+手動更新フローと Pages ビルドへの接続を機能ブランチに実装済みです。GitHub で Pages 用の読み取りと
+一時 D1 に対する更新・復旧を確認しました。実際の手動更新フロー全体の確認は残っています。
 機能ブランチでは目標額を一覧 JSON に保存し、D1 と照合済みの静的ファイルを内訳に接続しています。
 ローカル開発では初回取込時の静的ファイルを使います。Pages ビルドでは同梱ファイルを
 D1 の確認済み出力に置き換えます。
@@ -303,6 +311,24 @@ Python の依存関係は `requests` と `beautifulsoup4` です。
 GitHub Pages のサブパスを検証するときは `BASE_PATH=/heroinesCrowdfund` を設定してビルドします。
 
 ## データの更新
+
+### Updating the project list
+
+1. Open the repository on GitHub and select **Actions**.
+2. On the left, select **Update scraped crowdfunding data**.
+3. Select **Run workflow**. Leave the branch as **main** and choose the agency under **更新する事務所**.
+   Choose **heroines** for heroines/imaginate or **madsink** for MAD’S iNK.
+4. Leave **dry_run** and **full_scan** unchecked for a normal update, then select **Run workflow**.
+5. Open the new run and wait for it to finish. A green check means it finished. Open its summary and read any warnings.
+   If it failed or reports missing projects, share the run link with the project agent for review.
+6. When project information changes, the site updates automatically. Check the site after the update finishes.
+
+To check first without publishing, tick **dry_run**. Once the report looks right, run it again with **dry_run** unchecked.
+Use **full_scan** only when you want to search all listing pages. Repeat the process separately for the other agency.
+
+New projects' milestone details are collected for review. They do not appear automatically. Ask the project agent to
+review the results and report anything uncertain before adding them. Unknown MAD’S iNK members also need review.
+The milestone update system described here is available on main.
 
 GitHub Actions の **Update scraped crowdfunding data** で `agency` を選択します。
 `dry_run` は候補ファイルとレポートの作成のみ、`full_scan` は全掲載ページの探索です。

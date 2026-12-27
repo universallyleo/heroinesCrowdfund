@@ -14,11 +14,12 @@ with `heroines` as its ID. `madsink` is MAD’S iNK. The agency selector switche
 dataset, title, attribution, update date and filters together. The imaginate profile
 is an attribution link, not another discovery source.
 
-As of the latest local work, the custom desktop table and mobile ranking view are on
-the feature branch. The user has reviewed their UI. Full cross-agency, mobile, build
+The custom desktop table and mobile ranking view are integrated into main.
+The user has reviewed their UI. Full cross-agency, mobile, build
 and release acceptance remains on the README checklist. The mobile project-card option
-is deferred for redesign. The feature-branch D1 build, backup and restore changes have
-local verification but have not been validated end to end in GitHub or deployed. Check
+is deferred for redesign. The feature-branch D1 build, backup and restore changes were
+rehearsed in GitHub against an isolated database. The full production update workflow
+has not been exercised end to end. Check
 the worktree before starting since changes may be uncommitted. Do not merge or deploy
 merely because a design is finalized or the feature branch has been pushed.
 
@@ -62,6 +63,11 @@ agreed design. Apply later decisions over old prototypes. In particular:
   while storing and filtering the event type as `生誕祭`.
 - Weighted ranking and more elaborate reward analytics are deferred. Avoid adding
   planning or test messages to the visitor-facing UI.
+- Funding, reward-price and achievement colors are configured independently per agency
+  in `src/lib/agencyColors.js`. MAD’S iNK funding thresholds are ¥1.6m, ¥3m and ¥10m,
+  and achievement thresholds are 100%, 140% and 250%. Each threshold starts the
+  higher tier. Its reward palette currently matches HEROINES but remains independent.
+  HEROINES achievement has its own six bands, with exactly 250% in the fifth.
 
 For current code, start at `src/routes/+page.svelte`, `src/lib/AgencyProjects.svelte`,
 `src/lib/ProjectDataTable.svelte`, `src/lib/projectTable.js` and `src/lib/agencyState.js`.
@@ -133,7 +139,7 @@ connects directly to D1.
    The implemented publishing path checks ownership, reads each new D1 revision back,
    then updates the goal, manifest, metadata and detail file. Repeating the same
    approved content is a no-op. The manual action currently checks out `main`,
-   so feature-branch edits do not change the live workflow.
+   so changes to the workflow on a feature branch do not change the live workflow.
 
 Historical candidates and source lines live under `scrape_data/milestone-research/`.
 `review-needed.md` reports extraction flags, and `backfill_milestones.py` can
