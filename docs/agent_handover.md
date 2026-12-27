@@ -26,7 +26,10 @@ The feature branch incorporated 13 newer HEROINES projects from `main`, for 353
 HEROINES projects at that point. Their milestone details remain unreviewed and their
 goals unknown. GitHub successfully built the feature branch under the Pages subpath
 and read 365 pinned lists from D1. The update and restore flows still require an
-end-to-end rehearsal that does not write test data into the production database.
+end-to-end workflow rehearsal. The feature validation action restored all 2,892
+rows into a temporary D1 database, tested a reviewed update and export, and deleted
+the temporary database. It did not publish the site or test the production
+`update-data.yml` orchestration.
 
 The database `idol-crowdfund` contains the first reviewed D1 import. That import
 verified 2,892 milestone thresholds across 365 projects. Those are historical counts,
@@ -161,6 +164,14 @@ steps. Restore the matching agency snapshot, metadata and milestone manifest
 together, verify the corresponding D1 revisions, then build current `main`.
 Restoring D1 alone does not restore or deploy the website. Perform a restore,
 merge or production deployment only when requested or otherwise authorized.
+
+`.github/workflows/validate-feature.yml` runs tests, a Pages build and a read-only D1
+export on feature-branch pushes. Its opt-in D1 rehearsal creates an isolated temporary
+database, restores the read-only backup, tests an update, then verifies its identity
+before deletion. It runs only when explicitly selected in a manual dispatch or when
+the push commit message contains `[d1-rehearsal]`. It never uses the production
+database as the write target. An interrupted runner can leave a temporary database,
+so check the action log for its cleanup result.
 
 The GitHub Actions variables are `CLOUDFLARE_ACCOUNT_ID` and
 `CLOUDFLARE_D1_DATABASE_ID`. The separate secrets are
