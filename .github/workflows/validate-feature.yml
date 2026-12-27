@@ -1,0 +1,39 @@
+name: Validate catalogue feature branch
+on:
+  push:
+    branches: [codex/integrate-project-table]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: |
+          bun install --frozen-lockfile
+          python -m pip install requests beautifulsoup4
+      - name: Verify scraper and recovery
+        run: python -m unittest discover -s scrape_data -p 'test_*.py' -q
+      - name: Verify frontend
+        run: |
+          bun test
+          bun run check
+      - name: Build for GitHub Pages
+        env:
+          BASE_PATH: '/${{ github.event.repository.name }}'
+        run: bun run build
+      - name: Verify D1 export and read-only backup
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: |
+          python scrape_data/export_d1_milestones.py
+          python scrape_data/d1_backup.py backup "$RUNNER_TEMP/d1-validation-backup.json"

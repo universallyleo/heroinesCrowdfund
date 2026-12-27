@@ -1523,18 +1523,6 @@
 		gap: 4px;
 		margin-left: auto;
 	}
-	.reward-control select {
-		border: 0;
-		border-bottom: 1px solid var(--line);
-		border-radius: 0;
-		background: transparent;
-		color: var(--ink);
-		padding: 2px 3px;
-		font-size: 13px;
-	}
-	.dark .reward-control select {
-		background: transparent;
-	}
 	.info-toggle {
 		width: 20px;
 		min-height: 24px;
@@ -1678,12 +1666,6 @@
 	.mobile-price-sort {
 		display: none;
 	}
-	.price-sort label {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-	}
 	.event-popover {
 		top: 140px;
 		right: 8px;
@@ -1782,9 +1764,6 @@
 	}
 	.main th.namehead {
 		padding: 8px 12px;
-	}
-	.namehead .arrow {
-		vertical-align: middle;
 	}
 	.member-sort-status {
 		margin-left: 5px;
@@ -2150,24 +2129,6 @@
 		width: 100%;
 		font-size: 11px;
 		margin-top: 3px;
-	}
-	.distribution-labels span {
-		flex: 1 1 0;
-		min-width: 0;
-		padding: 0 2px;
-		text-align: center;
-		line-height: 1.3;
-		overflow-wrap: anywhere;
-		color: var(--segment-color);
-	}
-	.distribution-labels span + span {
-		border-left: 1px solid var(--line);
-	}
-	.distribution-labels .hidden-label {
-		color: var(--muted);
-	}
-	.dark .distribution-labels .hidden-label {
-		color: var(--muted);
 	}
 	.detail-row > td {
 		background: #f0f4f9;
