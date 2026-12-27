@@ -19755,6 +19755,784 @@
       "finalGoalSourceText": "¥1,000,000〜   金額に応じた、ステージ装飾などをアップグレード",
       "sourceUrl": "https://camp-fire.jp/projects/645703/view",
       "fetchStatus": "ok"
+    },
+    {
+      "projectId": "995719",
+      "status": "review_required",
+      "finalGoalThousandYen": 2600,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1300,
+          "unlock": "生誕オリジナルSE"
+        },
+        {
+          "amountThousandYen": 1900,
+          "unlock": "生誕オリジナルグループ曲"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2300,
+          "unlock": "生誕オリジナルグループ曲サブスク配信"
+        },
+        {
+          "amountThousandYen": 2600,
+          "unlock": "舞台装飾アップグレード"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000 生誕開催！スタンドフラワー設置",
+        "¥500,000 生誕オリジナル衣装",
+        "¥700,000 スタンドフラワーアップグレード①",
+        "¥1,000,000 舞台装飾",
+        "¥1,300,000  生誕オリジナルSE",
+        "¥1,900,000  生誕オリジナルグループ曲",
+        "¥2,100,000  スタンドフラワーアップグレード②",
+        "¥2,300,000  生誕オリジナルグループ曲サブスク配信",
+        "¥2,600,000  舞台装飾アップグレード",
+        "¥2,600,000〜以上ご支援をいただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,600,000〜以上ご支援をいただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/995719/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "995700",
+      "status": "review_required",
+      "finalGoalThousandYen": 6700,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1700,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 2000,
+          "unlock": "生誕オリジナルSE"
+        },
+        {
+          "amountThousandYen": 2300,
+          "unlock": "オリジナル前物販衣装"
+        },
+        {
+          "amountThousandYen": 2500,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2700,
+          "unlock": "生誕ソロ曲サブスク配信"
+        },
+        {
+          "amountThousandYen": 4700,
+          "unlock": "年中無休エンジョイ宣言MV制作"
+        },
+        {
+          "amountThousandYen": 6700,
+          "unlock": "生誕イベント本編生配信！"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  生誕開催！スタンドフラワー設置",
+        "¥500,000  生誕オリジナル衣装",
+        "¥700,000  スタンドフラワーアップグレード①",
+        "¥1,700,000  舞台装飾",
+        "¥2,000,000  生誕オリジナルSE",
+        "¥2,300,000　オリジナル前物販衣装",
+        "¥2,500,000  スタンドフラワーアップグレード②",
+        "¥2,700,000  生誕ソロ曲サブスク配信",
+        "¥4,700,000  年中無休エンジョイ宣言MV制作",
+        "¥6,700,000  生誕イベント本編生配信！",
+        "¥6,700,000 〜以上ご支援をいただいた場合はMV制作費等に使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥6,700,000 〜以上ご支援をいただいた場合はMV制作費等に使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/995700/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "995179",
+      "status": "review_required",
+      "finalGoalThousandYen": 3500,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1300,
+          "unlock": "生誕オリジナルソロ曲制作"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1900,
+          "unlock": "オリジナルソロSE"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2300,
+          "unlock": "ソロ曲サブスク配信"
+        },
+        {
+          "amountThousandYen": 2500,
+          "unlock": "舞台装飾アップグレード"
+        },
+        {
+          "amountThousandYen": 3500,
+          "unlock": "オリジナルソロMV制作"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  生誕開催！スタンドフラワー設置",
+        "¥500,000  生誕衣装制作",
+        "¥700,000  スタンドフラワーアップグレード①",
+        "¥1,300,000  生誕オリジナルソロ曲制作",
+        "¥1,600,000  舞台装飾",
+        "¥1,900,000  オリジナルソロSE",
+        "¥2,100,000  スタンドフラワーアップグレード②",
+        "¥2,300,000  ソロ曲サブスク配信",
+        "¥2,500,000　舞台装飾アップグレード",
+        "¥3,500,000　オリジナルソロMV制作",
+        "¥3,500,000〜以上ご支援いただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥3,500,000〜以上ご支援いただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/995179/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "995060",
+      "status": "review_required",
+      "finalGoalThousandYen": 2800,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "オリジナルソロ楽曲制作"
+        },
+        {
+          "amountThousandYen": 1800,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "生誕オリジナルSE制作"
+        },
+        {
+          "amountThousandYen": 2400,
+          "unlock": "舞台装飾アップグレード"
+        },
+        {
+          "amountThousandYen": 2600,
+          "unlock": "スタンドフラワーアップグレード③"
+        },
+        {
+          "amountThousandYen": 2800,
+          "unlock": "生誕ソロ曲サブスク配信"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000 生誕開催！スタンドフラワー設置",
+        "¥500,000 生誕オリジナル衣装",
+        "¥700,000 スタンドフラワーアップグレード①",
+        "¥1,000,000 舞台装飾",
+        "¥1,600,000 オリジナルソロ楽曲制作",
+        "¥1,800,000 スタンドフラワーアップグレード②",
+        "¥2,100,000 生誕オリジナルSE制作",
+        "¥2,400,000 舞台装飾アップグレード",
+        "¥2,600,000 スタンドフラワーアップグレード③",
+        "¥2,800,000 生誕ソロ曲サブスク配信",
+        "¥2,800,000〜以上ご支援をいただいた場合、舞台装飾等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,800,000〜以上ご支援をいただいた場合、舞台装飾等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/995060/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "994544",
+      "status": "review_required",
+      "finalGoalThousandYen": 2100,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！フラワースタンド設置！"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "フラワースタンドアップグレード①"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "生誕オリジナルソロ曲制作"
+        },
+        {
+          "amountThousandYen": 1700,
+          "unlock": "オリジナルソロSE"
+        },
+        {
+          "amountThousandYen": 1900,
+          "unlock": "生誕オリジナルソロ曲サブスク配信"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "フラワースタンドグレード②"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000 生誕開催！フラワースタンド設置！",
+        "¥500,000 生誕衣装制作",
+        "¥700,000 フラワースタンドアップグレード①",
+        "¥1,000,000 舞台装飾",
+        "¥1,600,000 生誕オリジナルソロ曲制作",
+        "¥1,700,000　オリジナルソロSE",
+        "¥1,900,000   生誕オリジナルソロ曲サブスク配信",
+        "¥2,100,000 フラワースタンドグレード②",
+        "¥2,100,000〜以上ご支援いただいた場合は舞台装飾等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,100,000〜以上ご支援いただいた場合は舞台装飾等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/994544/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "994520",
+      "status": "review_required",
+      "finalGoalThousandYen": 4800,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "開催決定！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワー設置アップグレード"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 2000,
+          "unlock": "オリジナルグループ楽曲制作"
+        },
+        {
+          "amountThousandYen": 4800,
+          "unlock": "オリジナルグループ楽曲MV制作"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "￥100,000　開催決定！スタンドフラワー設置",
+        "￥500,000　生誕オリジナル衣装",
+        "￥700,000　スタンドフラワー設置アップグレード",
+        "￥1,000,000　舞台装飾",
+        "￥2,000,000　オリジナルグループ楽曲制作",
+        "￥4,800,000　オリジナルグループ楽曲MV制作",
+        "￥4,800,000〜以上ご支援をいただいた場合、舞台装飾等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "￥4,800,000〜以上ご支援をいただいた場合、舞台装飾等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/994520/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "994124",
+      "status": "review_required",
+      "finalGoalThousandYen": 1800,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "開催決定！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "生誕オリジナルソロ曲"
+        },
+        {
+          "amountThousandYen": 1800,
+          "unlock": "オリジナルソロ曲サブスク配信"
+        }
+      ],
+      "warnings": [
+        "An amount has ambiguous formatting; review the source text.",
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000　開催決定！スタンドフラワー設置",
+        "¥500,000　生誕オリジナル衣装制作",
+        "¥700,000　スタンドフラワーアップグレード",
+        "¥1000,000　舞台装飾",
+        "¥1,600,000　生誕オリジナルソロ曲",
+        "¥1,800,000　オリジナルソロ曲サブスク配信",
+        "¥1,800,000〜以上ご支援をいただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。"
+      ],
+      "unparsedLines": [
+        "¥1000,000　舞台装飾"
+      ],
+      "finalGoalSourceText": "¥1,800,000〜以上ご支援をいただいた場合、スタンドフラワー等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/994124/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "991825",
+      "status": "review_required",
+      "finalGoalThousandYen": 2200,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "開催決定！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "生誕オリジナルソロ曲"
+        },
+        {
+          "amountThousandYen": 1700,
+          "unlock": "生誕オリジナルSE制作"
+        },
+        {
+          "amountThousandYen": 2000,
+          "unlock": "駅広告掲出"
+        },
+        {
+          "amountThousandYen": 2200,
+          "unlock": "ソロ曲サブスク解禁"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  開催決定！スタンドフラワー設置",
+        "¥500,000  生誕オリジナル衣装制作",
+        "¥700,000  スタンドフラワーアップグレード",
+        "¥1,000,000  舞台装飾",
+        "¥1,600,000  生誕オリジナルソロ曲",
+        "¥1,700,000  生誕オリジナルSE制作",
+        "¥2,000,000  駅広告掲出",
+        "¥2,200,000 ソロ曲サブスク解禁",
+        "¥2,200,000~以上ご支援をいただいた場合は舞台装飾等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,200,000~以上ご支援をいただいた場合は舞台装飾等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/991825/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "991695",
+      "status": "review_required",
+      "finalGoalThousandYen": 2400,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "開催決定！ スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 2400,
+          "unlock": "グループ新衣装製作決定"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000 　開催決定！ スタンドフラワー設置",
+        "¥500,000 　生誕衣装制作",
+        "¥700,000 　スタンドフラワーアップグレード",
+        "¥1,000,000　舞台装飾",
+        "¥2,400,000　グループ新衣装製作決定",
+        "¥2,400,000〜以上ご支援をいただいた場合はスタンドフラワー等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,400,000〜以上ご支援をいただいた場合はスタンドフラワー等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/991695/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "991472",
+      "status": "review_required",
+      "finalGoalThousandYen": 4400,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 800,
+          "unlock": "生誕衣装制作"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1700,
+          "unlock": "生誕オリジナルソロ曲制作"
+        },
+        {
+          "amountThousandYen": 2400,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 2600,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2800,
+          "unlock": "舞台装飾アップグレード①"
+        },
+        {
+          "amountThousandYen": 3800,
+          "unlock": "ソロ曲MV制作"
+        },
+        {
+          "amountThousandYen": 4000,
+          "unlock": "舞台装飾アップグレード②"
+        },
+        {
+          "amountThousandYen": 4400,
+          "unlock": "カフェイベント開催決定！やむのお絵かきオムライス♡提供あり"
+        }
+      ],
+      "warnings": [
+        "Milestone section inferred from its introductory text; review the source.",
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額に応じて、生誕祭がより華やかになります。",
+      "sourceLines": [
+        "¥100,000  生誕開催！スタンドフラワー設置",
+        "¥800,000  生誕衣装制作",
+        "¥1,000,000  スタンドフラワーアップグレード①",
+        "¥1,700,000  生誕オリジナルソロ曲制作",
+        "¥2,400,000  舞台装飾",
+        "¥2,600,000  スタンドフラワーアップグレード②",
+        "¥2,800,000  舞台装飾アップグレード①",
+        "¥3,800,000  ソロ曲MV制作",
+        "¥4,000,000  舞台装飾アップグレード②",
+        "¥4,400,000  カフェイベント開催決定！やむのお絵かきオムライス♡提供あり",
+        "¥4,400,000〜以上ご支援をいただいた場合はスタンドフラワーのアップグレード等に使用させていただきます。"
+      ],
+      "annotations": [
+        {
+          "afterMilestone": 10,
+          "text": "※上記ゴールを達成した場合、生誕イベント開催後の実施とさせていただきます。"
+        }
+      ],
+      "finalGoalSourceText": "¥4,400,000〜以上ご支援をいただいた場合はスタンドフラワーのアップグレード等に使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/991472/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "990024",
+      "status": "review_required",
+      "finalGoalThousandYen": 2100,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装制作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1300,
+          "unlock": "オリジナルSE制作"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "舞台装飾アップグレード①"
+        },
+        {
+          "amountThousandYen": 1800,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "舞台装飾アップグレード②"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  生誕開催！スタンドフラワー設置",
+        "¥500,000  生誕オリジナル衣装制作",
+        "¥700,000  スタンドフラワーアップグレード①",
+        "¥1,000,000  舞台装飾",
+        "¥1,300,000 オリジナルSE制作",
+        "¥1,600,000  舞台装飾アップグレード①",
+        "¥1,800,000  スタンドフラワーアップグレード②",
+        "¥2,100,000  舞台装飾アップグレード②",
+        "¥2,100,000〜以上ご支援いただいた場合はスタンドフラワー等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥2,100,000〜以上ご支援いただいた場合はスタンドフラワー等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/990024/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "988569",
+      "status": "review_required",
+      "finalGoalThousandYen": 5500,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "生誕開催！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕オリジナル衣装"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "スタンドフラワーアップグレード①"
+        },
+        {
+          "amountThousandYen": 1000,
+          "unlock": "オリジナルSE制作"
+        },
+        {
+          "amountThousandYen": 1600,
+          "unlock": "オリジナルソロ楽曲制作"
+        },
+        {
+          "amountThousandYen": 1900,
+          "unlock": "ステージ装飾"
+        },
+        {
+          "amountThousandYen": 2100,
+          "unlock": "スタンドフラワーアップグレード②"
+        },
+        {
+          "amountThousandYen": 2300,
+          "unlock": "ソロ楽曲サブスク配信"
+        },
+        {
+          "amountThousandYen": 2500,
+          "unlock": "スタンドフラワーアップグレード③"
+        },
+        {
+          "amountThousandYen": 3500,
+          "unlock": "ソロ楽曲MV作成"
+        },
+        {
+          "amountThousandYen": 5500,
+          "unlock": "生誕イベント本編生配信！"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  生誕開催！スタンドフラワー設置",
+        "¥500,000  生誕オリジナル衣装",
+        "¥700,000  スタンドフラワーアップグレード①",
+        "¥1,000,000  オリジナルSE制作",
+        "¥1,600,000  オリジナルソロ楽曲制作",
+        "¥1,900,000  ステージ装飾",
+        "¥2,100,000  スタンドフラワーアップグレード②",
+        "¥2,300,000  ソロ楽曲サブスク配信",
+        "¥2,500,000  スタンドフラワーアップグレード③",
+        "¥3,500,000  ソロ楽曲MV作成",
+        "¥5,500,000  生誕イベント本編生配信！",
+        "¥5,500,000〜以上ご支援をいただいた場合はステージ装飾等のアップグレードへ使用させていただきます。"
+      ],
+      "finalGoalSourceText": "¥5,500,000〜以上ご支援をいただいた場合はステージ装飾等のアップグレードへ使用させていただきます。",
+      "sourceUrl": "https://camp-fire.jp/projects/988569/view",
+      "fetchStatus": "ok"
+    },
+    {
+      "projectId": "985065",
+      "status": "review_required",
+      "finalGoalThousandYen": 3000,
+      "milestones": [
+        {
+          "amountThousandYen": 100,
+          "unlock": "開催決定！スタンドフラワー設置"
+        },
+        {
+          "amountThousandYen": 500,
+          "unlock": "生誕衣装製作"
+        },
+        {
+          "amountThousandYen": 700,
+          "unlock": "フラワースタンドアップグレード①"
+        },
+        {
+          "amountThousandYen": 1200,
+          "unlock": "舞台装飾"
+        },
+        {
+          "amountThousandYen": 1800,
+          "unlock": "オリジナルソロ楽曲"
+        },
+        {
+          "amountThousandYen": 2000,
+          "unlock": "フラワースタンドアップグレード②"
+        },
+        {
+          "amountThousandYen": 2300,
+          "unlock": "オリジナルSE"
+        },
+        {
+          "amountThousandYen": 2800,
+          "unlock": "舞台装飾アップグレード"
+        },
+        {
+          "amountThousandYen": 3000,
+          "unlock": "ソロ曲サブスク配信"
+        }
+      ],
+      "warnings": [
+        "Review every amount and description against the project page before use."
+      ],
+      "sourceHeading": "達成金額　達成ゴール",
+      "sourceLines": [
+        "¥100,000  開催決定！スタンドフラワー設置",
+        "¥500,000  生誕衣装製作",
+        "¥700,000  フラワースタンドアップグレード①",
+        "¥1,200,000  舞台装飾",
+        "¥1,800,000  オリジナルソロ楽曲",
+        "¥2,000,000  フラワースタンドアップグレード②",
+        "¥2,300,000  オリジナルSE",
+        "¥2,800,000  舞台装飾アップグレード",
+        "¥3,000,000  ソロ曲サブスク配信",
+        "¥3,000,000〜以上ご支援をいただいた場合は舞台装飾等のアップグレードへ使用させていただきます"
+      ],
+      "finalGoalSourceText": "¥3,000,000〜以上ご支援をいただいた場合は舞台装飾等のアップグレードへ使用させていただきます",
+      "sourceUrl": "https://camp-fire.jp/projects/985065/view",
+      "fetchStatus": "ok"
     }
   ]
 }

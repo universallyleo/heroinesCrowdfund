@@ -1,4 +1,5 @@
 <script>
+	import { groupName } from './groupNames.js';
 	let { gps, gpMap, selected = $bindable() } = $props();
 
 	function toggle(val) {
@@ -36,7 +37,7 @@
 	{#each gps as gp}
 		<label class="group-item" class:active={selected.includes(gp)}>
 			<input type="checkbox" checked={selected.includes(gp)} onchange={() => toggle(gp)} />
-			<span class="name">{gp}</span>
+			<span class="name" title={groupName(gp)}>{groupName(gp)}</span>
 			<span class="count">{gpMap.get(gp)?.count ?? 0}</span>
 		</label>
 	{/each}
