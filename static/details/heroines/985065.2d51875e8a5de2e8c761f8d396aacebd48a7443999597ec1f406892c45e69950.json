@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "985065",
+  "milestones": [
+    {
+      "amountThousandYen": 100.0,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 500.0,
+      "unlock": "生誕衣装製作"
+    },
+    {
+      "amountThousandYen": 700.0,
+      "unlock": "フラワースタンドアップグレード①"
+    },
+    {
+      "amountThousandYen": 1200.0,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 1800.0,
+      "unlock": "オリジナルソロ楽曲"
+    },
+    {
+      "amountThousandYen": 2000.0,
+      "unlock": "フラワースタンドアップグレード②"
+    },
+    {
+      "amountThousandYen": 2300.0,
+      "unlock": "オリジナルSE"
+    },
+    {
+      "amountThousandYen": 2800.0,
+      "unlock": "舞台装飾アップグレード"
+    },
+    {
+      "amountThousandYen": 3000.0,
+      "unlock": "ソロ曲サブスク配信"
+    }
+  ]
+}
