@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { groupId } from './groupNames.js';
 
 // ******************************
 //#region date related
@@ -187,7 +188,7 @@ export function processAgencyData(data) {
 		// // if (idx > -1) {
 		// // 	console.log(gps);
 		// // }
-		const gps = r.group.split(/[/／]/).map((x) => x.trim());
+		const gps = r.group.split(/[/／]/).map((x) => groupId(x.trim()));
 		r.group = gps;
 		for (const gp of gps) {
 			let entry = gpMap.get(gp);

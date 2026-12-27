@@ -129,12 +129,16 @@ connects directly to D1.
    approve the content. Never publish an inferred or questionable value silently.
 5. When uncertain, ask the user here and include the project link, the exact source
    phrase, the proposed value and its unit. Bundle related questions when useful.
+   A missing or misplaced comma alone does not require confirmation when the intended
+   amount is clear and consistent with neighbouring milestones. Ask if the amount
+   is inconsistent with its neighbours or remains ambiguous for another reason.
    Record confirmed corrections and source wording in
    `scrape_data/milestone-research/reviewed-corrections.json` or an appropriate
    review record. Update the scraper when a confirmed pattern can be handled safely.
    User confirmation of a goal alone does not approve every unlock.
 6. Only after review, prepare `scrape_data/reviewed-milestones/<agency>.json`
-   in the format documented in README. It is an explicit, committed review input,
+   in the format documented in [migration history](catalogue-migration-history.md#確認済みマイルストーンの更新).
+   It is an explicit, committed review input,
    separate from automatically generated candidates. Include only reviewed projects.
    The implemented publishing path checks ownership, reads each new D1 revision back,
    then updates the goal, manifest, metadata and detail file. Repeating the same
@@ -165,7 +169,7 @@ The implemented feature-branch backup workflow takes a D1 snapshot before applyi
 an agency's reviewed milestone file. It also offers a manual backup and a restore
 that adds missing rows but refuses conflicting existing rows. GitHub artifacts expire
 after at most 90 days and should be downloaded when longer retention is needed.
-Cloudflare Time Travel has its own retention period. See README for the recovery
+Cloudflare Time Travel has its own retention period. See the [migration history](catalogue-migration-history.md) for the recovery
 steps. Restore the matching agency snapshot, metadata and milestone manifest
 together, verify the corresponding D1 revisions, then build current `main`.
 Restoring D1 alone does not restore or deploy the website. Perform a restore,
