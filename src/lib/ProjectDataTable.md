@@ -27,7 +27,7 @@ keys. Missing mappings leave the member name visible without an image.
 | Property         | Purpose                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `rows`           | Processed project rows. The parent may apply group, member and funding filters first. |
-| `agencyId`       | Stable agency identifier used to scope detail keys. Defaults to `heroines`.           |
+| `agencyId`       | Stable agency identifier used for detail keys and color scheme. Defaults to `heroines`. |
 | `logos`          | Optional map from primary group names to logo URLs.                                   |
 | `projectNotes`   | Optional map from project ID to an object with a `text` note shown in 内訳.           |
 | `tableState`     | Optional bindable state object. If omitted, the component owns its own state.         |
@@ -60,6 +60,13 @@ on agency changes. Its `year` and `type` properties are the applied event
 filters. The parent can update them to keep other filtering controls synchronized.
 The state is session-only and is not persisted automatically.
 The `pageSize` field is a number or `'all'` for every matching project.
+
+Funding bands, reward palettes and goal-achievement bands are independently configured
+for each agency in [agencyColors.js](agencyColors.js). An unrecognized agency falls
+back to the HEROINES scheme. MAD’S iNK has its own funding and achievement thresholds
+and uses the HEROINES reward palettes. Reward `priceColors` accepts
+optional exact price-in-yen overrides. Without an override, colors follow each project's
+reward-price order and interpolate the palette for other reward counts.
 
 The optional milestone loader returns `null` when no detail file is available,
 or an object with matching agency and project IDs.

@@ -95,6 +95,7 @@ runtime database API or LLM integration.
 | `src/lib/AgencyProjects.svelte`                           | Keyed table subtree, logo mapping and per-agency filtering state.            |
 | `src/lib/milestoneLoader.js`, `static/details/`          | Versioned milestone file loading and initial verified static detail files.   |
 | `src/lib/ProjectDataTable.svelte`, `projectTable.js`      | Responsive table, reward calculations, sorting and display settings.         |
+| `src/lib/agencyColors.js`                                 | Independent agency funding, reward and achievement color settings.          |
 | `src/lib/data/agencies.json`                              | Registry consumed by JS and Python.                                          |
 | `src/lib/data/agencies/*/metadata.json`                   | Agency ownership and last record-content update timestamp.                   |
 | `src/lib/data/agencies/madsink/projects.json`             | Reviewed MAD’S iNK completed records.                                        |

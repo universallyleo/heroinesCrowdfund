@@ -15,6 +15,7 @@
 	import GroupFilter from './GroupFilter.svelte';
 	import HorizontalScrollbar from './HorizontalScrollbar.svelte';
 	import { applyFundingFilters, applyMemberFilters, createAgencyState, resetFilters } from './agencyState.js';
+	import { agencyColors, fundingColor, goalBandIndex, goalColor as colorGoal, goalColorDescription, rewardColor as colorReward } from './agencyColors.js';
 
 	const defaults = () => ({
 		page: 1,
@@ -323,44 +324,10 @@
 			合同生誕祭: 'joint'
 		})[eventTypeOf(row).trim()] ?? '';
 	const count = (row) => row.totalpatrons ?? row.rest ?? 0;
-	const fundingTier = (total) =>
-		total < 1_000_000
-			? 'tier-one'
-			: total < 4_000_000
-				? 'tier-two'
-				: total < 8_000_000
-					? 'tier-three'
-					: 'tier-four';
+	let colorScheme = $derived(agencyColors[agencyId] ?? agencyColors.heroines);
 	const fmt = (v) => Number(v).toLocaleString('ja-JP');
 	// Prices are sorted low to high; keep their colours stable when columns are hidden.
-	const rewardPalette6 = ['#2166ac', '#67a9cf', '#a8cbdc', '#dba98f', '#d65d38', '#931729'];
-	const goalPalette6 = ['#ffffb2', '#fed976', '#feb24c', '#fd8d3c', '#f03b20', '#bd0026'];
-	const rewardPalette8 = [
-		'#2166ac',
-		'#4393c3',
-		'#92c5de',
-		'#d1e5f0',
-		'#dba98f',
-		'#db8767',
-		'#b94b3a',
-		'#931729'
-	];
-	function rewardColor(index, count) {
-		const palette = count === 6 ? rewardPalette6 : rewardPalette8;
-		if (count === palette.length) return palette[index];
-		const position = count === 1 ? 0 : (index * (palette.length - 1)) / (count - 1);
-		const lower = Math.floor(position),
-			upper = Math.ceil(position),
-			fraction = position - lower;
-		const channels = [1, 3, 5].map((offset) => {
-			const a = parseInt(palette[lower].slice(offset, offset + 2), 16);
-			const b = parseInt(palette[upper].slice(offset, offset + 2), 16);
-			return Math.round(a + (b - a) * fraction)
-				.toString(16)
-				.padStart(2, '0');
-		});
-		return '#' + channels.join('');
-	}
+	const rewardColor = (index, count, price) => colorReward(colorScheme, index, count, price);
 	function rewardTextColor(color) {
 		const channels = [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16));
 		return channels[0] * 0.299 + channels[1] * 0.587 + channels[2] * 0.114 > 155
@@ -373,12 +340,9 @@
 			? (row.total / goal) * 100
 			: null;
 	}
-	function goalColor(percentage) {
-		const index = [75, 110, 140, 190, 250].findIndex((limit, i) =>
-			i === 4 ? percentage <= limit : percentage < limit
-		);
-		return goalPalette6[index < 0 ? 5 : index];
-	}
+	const goalColor = (percentage) => colorGoal(colorScheme, percentage);
+	const goalTextColor = (percentage) =>
+		colorScheme.goal.textColors?.[goalBandIndex(colorScheme, percentage)] ?? rewardTextColor(goalColor(percentage));
 	function updateScrollPosition() {
 		positionFilter();
 		if (!tableSection) return;
@@ -666,7 +630,8 @@
 				{@const value = rewardValue(row, p, ratioMetric) ?? 0}
 				{@const color = rewardColor(
 					parts.findIndex(([price]) => price === p),
-					parts.length
+					parts.length,
+					p
 				)}
 				<div
 					class="segment"
@@ -749,7 +714,7 @@
 		<div class="mobile-bar" aria-hidden="true">
 			{#each parts as [p], i (p)}
 				{@const share = rewardValue(row, p, ratioMetric) ?? 0}
-				{@const color = rewardColor(i, parts.length)}
+				{@const color = rewardColor(i, parts.length, p)}
 				<div class="segment" style:width={share * 100 + '%'} style:--segment-color={color} style:color={rewardTextColor(color)}><span>{priceLabel(p)}円 {percent(share)}</span></div>
 			{/each}
 		</div>
@@ -768,7 +733,7 @@
 			<thead><tr><th>単価</th><th>支援数</th><th>支援数比</th><th>小計</th><th>金額比</th></tr></thead>
 			<tbody>{#each parts as [p,n], i (p)}
 				<tr class:chosen={tableState.sort?.key === 'price:' + p}>
-					<td><span class="mobile-color-key" style:background={rewardColor(i, parts.length)}></span>{money(p)}</td><td>{fmt(n)}</td>
+					<td><span class="mobile-color-key" style:background={rewardColor(i, parts.length, p)}></span>{money(p)}</td><td>{fmt(n)}</td>
 					<td>{rewardValue(row,p,'人数比') == null ? '算出不可' : percent(rewardValue(row,p,'人数比'))}</td>
 					<td>{money(p*n)}</td><td>{rewardValue(row,p,'金額比') == null ? '算出不可' : percent(rewardValue(row,p,'金額比'))}</td>
 				</tr>
@@ -907,9 +872,9 @@
 							<div><strong>{member(row)}</strong><small><a class="phone-project-link" href={row.url} target="_blank" rel="noopener noreferrer" aria-label={member(row) + 'のCAMPFIREページを開く'}><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1M14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1"/></svg></a><span>{groups(row).join(' / ')}</span></small></div>
 						</div>
 						<div class="phone-figures">
-							<b class={'phone-total ' + fundingTier(row.total)}>{money(row.total)}</b>
+							<b class="phone-total" style:color={fundingColor(colorScheme, row.total).text} style:background={fundingColor(colorScheme, row.total).background}>{money(row.total)}</b>
 							<div class="phone-average"><span>平均 {count(row) ? money(row.total / count(row)) : '—'}</span><span>/</span><span>{fmt(count(row))}人</span><span class="phone-days">{row.period != null ? row.period + '日間' : '—'}</span></div>
-							<div class="phone-goal"><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b style:background={goalColor(rate)} style:color={rewardTextColor(goalColor(rate))}>{rate.toFixed(1)}%</b>{:else}—{/if}</span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
+							<div class="phone-goal"><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}—{/if}</span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
 							{#if tableState.sort?.key.startsWith('price:')}{@const p = Number(tableState.sort.key.slice(6))}{@const v = rewardValue(row,p,sortMetric)}<div class="phone-selected">{label(tableState.sort.key)} {v == null ? (rewardValue(row,p,valueMetric) == null ? '設定なし' : '算出不可') : sortMetric.endsWith('比') ? percent(v) : sortMetric === '金額' ? money(v) : fmt(v) + '件'}</div>{/if}
 						</div>
 					</div>
@@ -1006,7 +971,7 @@
 					><th
 						rowspan="2"
 						class="goalhead"
-						title="達成率＝総支援額÷最終目標額。色の区分：75%未満、75–110%、110–140%、140–190%、190–250%、250%超"
+						title={goalColorDescription(colorScheme)}
 						>最終目標額 {@render sortArrow('goal')}<small class="goal-rate-label">達成率 {@render sortArrow('goalRate')}</small></th
 					><th rowspan="2" class="disclosehead">内訳</th></tr
 				>
@@ -1027,7 +992,7 @@
 							class="namecell">{@render memberCell(row)}</th
 						>
 						<td class="fund"
-							><b class={fundingTier(row.total)}>{money(row.total)}</b><small class="fund-average"
+							><b style:color={fundingColor(colorScheme, row.total).text} style:background={fundingColor(colorScheme, row.total).background}>{money(row.total)}</b><small class="fund-average"
 								><span>平均</span><span>{count(row) ? money(row.total / count(row)) : '—'}</span
 								><span class="fund-slash">/</span><span class="fund-count">{fmt(count(row))}人</span
 								></small
@@ -1041,7 +1006,7 @@
 						<td class="reward-stack" colspan={Math.max(1, visible.length)}>
 							<div class="card-reward-grid">
 								{#each visible as p}{@const parts = rewards(row)}{@const index = parts.findIndex(([price]) => price === p)}{@const v = rewardValue(row,p,ratioMetric)}
-									<div class="card-reward" style:color={index < 0 ? undefined : rewardColor(index,parts.length)}><span>{priceLabel(p)}</span><b>{valueText(row,p)}</b><small>{v == null ? (index < 0 ? '／' : '算出不可') : percent(v)}</small></div>
+									<div class="card-reward" style:color={index < 0 ? undefined : rewardColor(index,parts.length,p)}><span>{priceLabel(p)}</span><b>{valueText(row,p)}</b><small>{v == null ? (index < 0 ? '／' : '算出不可') : percent(v)}</small></div>
 								{/each}
 							</div>
 							<div
@@ -1050,9 +1015,9 @@
 									Math.max(1, visible.length) +
 									', minmax(0, 1fr))'}
 							>
-								{#each visible as p}{@const parts = rewards(row)}{@const index = parts.findIndex(([price]) => price === p)}{@const color = index < 0 ? undefined : rewardColor(index, parts.length)}<div class="reward"><span class="sr-only">{priceLabel(p)}円 </span><span class="mobile-price" aria-hidden="true">{priceLabel(p)}</span><span style:color={rewardValue(row, p, valueMetric) == null ? undefined : color} aria-label={rewardValue(row, p, valueMetric) == null ? '設定なし' : undefined}>{valueText(row, p)}</span></div>{/each}
+								{#each visible as p}{@const parts = rewards(row)}{@const index = parts.findIndex(([price]) => price === p)}{@const color = index < 0 ? undefined : rewardColor(index, parts.length, p)}<div class="reward"><span class="sr-only">{priceLabel(p)}円 </span><span class="mobile-price" aria-hidden="true">{priceLabel(p)}</span><span style:color={rewardValue(row, p, valueMetric) == null ? undefined : color} aria-label={rewardValue(row, p, valueMetric) == null ? '設定なし' : undefined}>{valueText(row, p)}</span></div>{/each}
 							</div>
-							<div class="reward-values reward-percentages" style:grid-template-columns={'repeat(' + Math.max(1, visible.length) + ', minmax(0, 1fr))'}>{#each visible as p}{@const parts = rewards(row)}{@const v = rewardValue(row, p, ratioMetric)}<div class="reward" style:color={v == null ? undefined : rewardColor(parts.findIndex(([price]) => price === p), parts.length)}>{v == null ? (rewardValue(row, p, valueMetric) == null ? '／' : '算出不可') : percent(v)}</div>{/each}</div>
+							<div class="reward-values reward-percentages" style:grid-template-columns={'repeat(' + Math.max(1, visible.length) + ', minmax(0, 1fr))'}>{#each visible as p}{@const parts = rewards(row)}{@const v = rewardValue(row, p, ratioMetric)}<div class="reward" style:color={v == null ? undefined : rewardColor(parts.findIndex(([price]) => price === p), parts.length, p)}>{v == null ? (rewardValue(row, p, valueMetric) == null ? '／' : '算出不可') : percent(v)}</div>{/each}</div>
 							<div class="reward-distribution">{@render distribution(row)}</div>
 						</td>
 						<td class="amount"
@@ -1071,7 +1036,7 @@
 									goalPercentage(row)}{@const color = goalColor(percentage)}<small
 									class="goal-rate"
 									style:background={color}
-									style:color={rewardTextColor(color)}
+									style:color={goalTextColor(percentage)}
 									title="総支援額 ÷ 最終目標額"
 									aria-label={'目標達成率 ' + percentage.toFixed(1) + '%'}
 									>{percentage.toFixed(1)}%</small
@@ -1890,22 +1855,6 @@
 		text-align: right;
 		padding: 0 5px;
 		border-radius: 3px;
-	}
-	.tier-one {
-		color: #59462e;
-		background: #fff7ee;
-	}
-	.tier-two {
-		color: #76283a;
-		background: #ffcccf;
-	}
-	.tier-three {
-		color: #7f2b0b;
-		background: #ffb995;
-	}
-	.tier-four {
-		color: #301400;
-		background: #ff7200;
 	}
 	.fund small,
 	.amount small,
