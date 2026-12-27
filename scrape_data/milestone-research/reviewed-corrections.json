@@ -148,5 +148,13 @@
       "amountThousandYen": 5300,
       "confirmedBy": "user"
     }
+  ],
+  "994124": [
+    {
+      "sourceLine": "¥1000,000　舞台装飾",
+      "amountThousandYen": 1000,
+      "unlock": "舞台装飾",
+      "confirmedBy": "user"
+    }
   ]
 }
