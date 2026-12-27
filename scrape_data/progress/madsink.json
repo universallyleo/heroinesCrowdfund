@@ -1,21 +1,78 @@
 {
-	"schemaVersion": 1,
-	"agencyId": "madsink",
-	"sources": {
-		"madsink": {
-			"listingUrl": "https://camp-fire.jp/profile/madsink/projects/post",
-			"checkpointUrl": "https://camp-fire.jp/projects/989296/view"
-		}
-	},
-	"pending": {
-		"991831": {
-			"url": "https://camp-fire.jp/projects/991831/view",
-			"title": "【紫魔法生誕祭2027】応援プロジェクト",
-			"description": "",
-			"status": "unfinished",
-			"lastAttemptAt": null,
-			"error": null,
-			"sourceIds": ["madsink"]
-		}
-	}
+  "schemaVersion": 1,
+  "agencyId": "madsink",
+  "sources": {
+    "madsink": {
+      "listingUrl": "https://camp-fire.jp/profile/madsink/projects/post",
+      "checkpointUrl": "https://camp-fire.jp/projects/991831/view"
+    }
+  },
+  "pending": {
+    "997304": {
+      "url": "https://camp-fire.jp/projects/997304/view",
+      "title": "【緋雨玲生誕祭2027】応援プロジェクト",
+      "description": "",
+      "status": "unfinished",
+      "lastAttemptAt": null,
+      "error": null,
+      "sourceIds": [
+        "madsink"
+      ]
+    },
+    "997305": {
+      "url": "https://camp-fire.jp/projects/997305/view",
+      "title": "【闇牙アル生誕祭2027】応援プロジェクト",
+      "description": "",
+      "status": "failed",
+      "lastAttemptAt": "2026-12-27T05:00:15Z",
+      "error": "Unreviewed MAD’S iNK member/group mapping: 闇牙アル",
+      "sourceIds": [
+        "madsink"
+      ]
+    },
+    "999215": {
+      "url": "https://camp-fire.jp/projects/999215/view",
+      "title": "【随狂アク生誕祭2027】応援プロジェクト",
+      "description": "",
+      "status": "unfinished",
+      "lastAttemptAt": null,
+      "error": null,
+      "sourceIds": [
+        "madsink"
+      ]
+    },
+    "1000961": {
+      "url": "https://camp-fire.jp/projects/1000961/view",
+      "title": "【真鬼マナセ生誕祭2027】応援プロジェクト",
+      "description": "",
+      "status": "unfinished",
+      "lastAttemptAt": null,
+      "error": null,
+      "sourceIds": [
+        "madsink"
+      ]
+    },
+    "1001562": {
+      "url": "https://camp-fire.jp/projects/1001562/view",
+      "title": "【-I’ll-生誕祭2027】応援プロジェクト",
+      "description": "",
+      "status": "unfinished",
+      "lastAttemptAt": null,
+      "error": null,
+      "sourceIds": [
+        "madsink"
+      ]
+    },
+    "1004077": {
+      "url": "https://camp-fire.jp/projects/1004077/view",
+      "title": "【ありすりあ卒業公演】応援プロジェクト",
+      "description": "",
+      "status": "unfinished",
+      "lastAttemptAt": null,
+      "error": null,
+      "sourceIds": [
+        "madsink"
+      ]
+    }
+  }
 }
