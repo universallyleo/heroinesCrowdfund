@@ -22,6 +22,12 @@ local verification but have not been validated end to end in GitHub or deployed.
 the worktree before starting since changes may be uncommitted. Do not merge or deploy
 merely because a design is finalized or the feature branch has been pushed.
 
+The feature branch incorporated 13 newer HEROINES projects from `main`, for 353
+HEROINES projects at that point. Their milestone details remain unreviewed and their
+goals unknown. GitHub successfully built the feature branch under the Pages subpath
+and read 365 pinned lists from D1. The update and restore flows still require an
+end-to-end rehearsal that does not write test data into the production database.
+
 The database `idol-crowdfund` contains the first reviewed D1 import. That import
 verified 2,892 milestone thresholds across 365 projects. Those are historical counts,
 not a promise that the database or snapshots will never change. Two deleted pages,

@@ -37,3 +37,4 @@ jobs:
         run: |
           python scrape_data/export_d1_milestones.py
           python scrape_data/d1_backup.py backup "$RUNNER_TEMP/d1-validation-backup.json"
+          python scrape_data/verify_d1_backup.py "$RUNNER_TEMP/d1-validation-backup.json"
