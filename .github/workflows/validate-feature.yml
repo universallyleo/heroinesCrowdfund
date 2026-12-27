@@ -3,6 +3,11 @@ on:
   push:
     branches: [codex/integrate-project-table]
   workflow_dispatch:
+    inputs:
+      rehearse_writes:
+        description: 'Use a disposable D1 database to verify restore and updates'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -38,3 +43,11 @@ jobs:
           python scrape_data/export_d1_milestones.py
           python scrape_data/d1_backup.py backup "$RUNNER_TEMP/d1-validation-backup.json"
           python scrape_data/verify_d1_backup.py "$RUNNER_TEMP/d1-validation-backup.json"
+      - name: Rehearse writes on a temporary D1 database
+        if: ${{ inputs.rehearse_writes || contains(github.event.head_commit.message, '[d1-rehearsal]') }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+          CLOUDFLARE_D1_WRITE_TOKEN: ${{ secrets.CLOUDFLARE_D1_WRITE_TOKEN }}
+        run: python scrape_data/d1_remote_rehearsal.py
