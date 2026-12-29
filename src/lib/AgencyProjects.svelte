@@ -6,7 +6,7 @@
 	import heroinesProjectNotes from './data/project-notes/heroines.json';
 	import { loadMilestones } from './milestoneSession.js';
 
-	let { view, agencyId, settings = $bindable(), darkMode = $bindable(false), mobileLayout = $bindable('ranking'), lastMobileLayout = $bindable('ranking') } = $props();
+	let { view, agencyId, settings = $bindable(), darkMode = $bindable(false), swapDifferenceColors = $bindable(false), mobileLayout = $bindable('ranking'), lastMobileLayout = $bindable('ranking') } = $props();
 	let tableRows = $derived(
 		filterAgencyRows(view.processedData, { ...settings.applied, year: '', type: '' })
 	);
@@ -53,6 +53,7 @@
 		{loadMilestones}
 		projectNotes={agencyId === 'heroines' ? heroinesProjectNotes : {}}
 		bind:darkMode
+		bind:swapDifferenceColors
 		bind:mobileLayout
 		bind:lastMobileLayout
 		bind:tableState={settings}

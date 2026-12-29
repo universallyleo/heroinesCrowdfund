@@ -44,6 +44,7 @@
 		filterView = null,
 		onEventApply = null,
 		darkMode = $bindable(false),
+		swapDifferenceColors = $bindable(false),
 		mobileLayout = $bindable('ranking'),
 		lastMobileLayout = $bindable('ranking'),
 		tableState = $bindable(internalState)
@@ -60,8 +61,9 @@
 	let mobileAnchor = $state(null);
 	let layoutDraft = $state('ranking');
 	let logoDraft = $state(true);
-	let mobilePcLogo = $state(false);
+	let mobilePcLogo = $derived(tableState.mobilePcLogo ?? false);
 	let stripeDraft = $state(true);
+	let differenceColorsDraft = $state(false);
 	let mobileDraft = $state(null);
 	let mobileError = $state('');
 	let mobileSortKey = $state('');
@@ -84,6 +86,7 @@
 			layoutDraft = mobileLayout;
 			logoDraft = mobileLayout === 'pc' ? mobilePcLogo : tableState.showLogo;
 			stripeDraft = tableState.stripe;
+			differenceColorsDraft = swapDifferenceColors;
 			secondaryDraft = tableState.secondary.map((x) => ({ ...x }));
 		}
 		if (panel === 'sort') {
@@ -131,9 +134,10 @@
 		mobileLayout = layoutDraft;
 		if (layoutDraft !== 'pc') lastMobileLayout = 'ranking';
 		tableState.secondary = secondaryDraft.map((x) => ({ ...x }));
-		if (layoutDraft === 'pc') mobilePcLogo = logoDraft;
+		if (layoutDraft === 'pc') tableState.mobilePcLogo = logoDraft;
 		else tableState.showLogo = logoDraft;
 		tableState.stripe = stripeDraft;
+		swapDifferenceColors = differenceColorsDraft;
 		closeMobilePanel();
 	}
 	async function toggleAllDetails() {
@@ -340,6 +344,18 @@
 		return Number.isFinite(goal) && goal > 0 && Number.isFinite(row.total)
 			? (row.total / goal) * 100
 			: null;
+	}
+	function goalDifference(row) {
+		return Number.isFinite(row.finalGoalYen) && row.finalGoalYen > 0 && Number.isFinite(row.total)
+			? row.total - row.finalGoalYen
+			: null;
+	}
+	function signedMoney(value) {
+		return value == null ? '—' : (value > 0 ? '+' : '') + money(value);
+	}
+	function differenceTone(value, swapped = swapDifferenceColors) {
+		if (value == null || value === 0) return '';
+		return (value > 0) !== swapped ? 'difference-red' : 'difference-green';
 	}
 	const goalColor = (percentage) => colorGoal(colorScheme, percentage);
 	const goalTextColor = (percentage) =>
@@ -548,6 +564,22 @@
 	</button>
 {/snippet}
 
+{#snippet stripePreview(enabled)}
+	<span class="setting-example stripe-example" class:stripe-example-enabled={enabled} aria-hidden="true"><span>1</span><span>2</span></span>
+{/snippet}
+
+{#snippet logoPreview(enabled)}
+	<span class="setting-example logo-example" aria-hidden="true">{#if enabled && Object.values(logos)[0]}<img src={Object.values(logos)[0]} alt="" />{/if}<span>メンバー</span></span>
+{/snippet}
+
+{#snippet differencePreview(swapped)}
+	<span class="setting-example difference-example"><span class={differenceTone(100, swapped)}>+100円</span><span class={differenceTone(-100, swapped)}>−100円</span></span>
+{/snippet}
+
+{#snippet priorityPreview()}
+	<div class="priority-example">同額の場合　{#if secondaryDraft.length}{#each secondaryDraft as item, i}{i ? ' → ' : ''}{label(item.key)} {item.direction === -1 ? '▼' : '▲'}{/each}{:else}掲載順{/if}</div>
+{/snippet}
+
 {#snippet detail(row)}
 	<div class="detail" class:has-milestones={details[keyFor(row)]?.status === 'loading' || details[keyFor(row)]?.status === 'error' || details[keyFor(row)]?.data?.milestones?.length}>
 		<div class="summary">
@@ -556,8 +588,11 @@
 				<p class="project-note">{projectNotes[projectId(row)].text}</p>
 			{/if}
 			<div><span>総支援額</span><b>{money(row.total)}</b></div>
-			<div><span>リターン合計</span><b>{money(rewardTotal(row))}</b></div>
-			<div><span>差額</span><b>{money(row.total - rewardTotal(row))}</b></div>
+			<div class="summary-divider"><span>リターン合計</span><b>{money(rewardTotal(row))}</b></div>
+			<div><span>差額</span><b class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</b></div>
+			<div class="summary-divider"><span>最終目標額</span><b>{money(row.finalGoalYen ?? null)}</b></div>
+			<div><span>目標との差</span><b class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</b></div>
+			<div><span>達成率</span><b>{goalPercentage(row) == null ? '—' : goalPercentage(row).toFixed(1) + '%'}</b></div>
 			<div><span>クラファ期間</span><b>{row.start} 〜 {row.end}</b></div>
 		</div>
 		<div class="detail-table">
@@ -566,9 +601,9 @@
 					><tr><th>単価</th><th>支援数</th><th>小計</th><th>支援数比</th><th>金額比</th></tr></thead
 				>
 				<tbody
-					>{#each rewards(row) as [p, n] (p)}
+					>{#each rewards(row) as [p, n], i (p)}
 						<tr
-							><td>{money(p)}</td><td>{fmt(n)}人</td><td>{money(p * n)}</td><td
+							><td><span class="reward-color-key" style:background={rewardColor(i, rewards(row).length, p)} aria-hidden="true"></span>{money(p)}</td><td>{fmt(n)}人</td><td>{money(p * n)}</td><td
 								>{rewardValue(row, p, '人数比') == null
 									? '算出不可'
 									: percent(rewardValue(row, p, '人数比'))}</td
@@ -593,7 +628,7 @@
 				<strong>目標と達成内容</strong
 				>{#each details[keyFor(row)].data.milestones as item, i (i)}<div>
 						<b>{money(item.amountYen)}</b>
-						{item.unlock}
+						<span>{item.unlock}</span>
 					</div>{/each}
 			</div>
 		{/if}
@@ -734,18 +769,19 @@
 			<thead><tr><th>単価</th><th>支援数</th><th>支援数比</th><th>小計</th><th>金額比</th></tr></thead>
 			<tbody>{#each parts as [p,n], i (p)}
 				<tr class:chosen={tableState.sort?.key === 'price:' + p}>
-					<td><span class="mobile-color-key" style:background={rewardColor(i, parts.length, p)}></span>{money(p)}</td><td>{fmt(n)}</td>
+					<td><span class="reward-color-key" style:background={rewardColor(i, parts.length, p)} aria-hidden="true"></span>{money(p)}</td><td>{fmt(n)}</td>
 					<td>{rewardValue(row,p,'人数比') == null ? '算出不可' : percent(rewardValue(row,p,'人数比'))}</td>
 					<td>{money(p*n)}</td><td>{rewardValue(row,p,'金額比') == null ? '算出不可' : percent(rewardValue(row,p,'金額比'))}</td>
 				</tr>
 			{/each}</tbody>
 		</table>
-		<div class="mobile-return"><span>リターン合計 <b>{money(rewardTotal(row))}</b></span><span>差 {money(row.total - rewardTotal(row))}</span></div>
+		<div class="mobile-return"><span>リターン合計 <b>{money(rewardTotal(row))}</b></span><span>差 <span class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</span></span></div>
+		<div class="mobile-goal-summary"><span>最終目標額 <b>{money(row.finalGoalYen ?? null)}</b></span><span>差 <span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></span><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b class="mobile-goal-rate" style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}—{/if}</span></div>
 		{#if projectNotes[projectId(row)]?.text}<p>{projectNotes[projectId(row)].text}</p>{/if}
 		{#if details[keyFor(row)]?.status === 'loading'}<p role="status">目標を読み込んでいます…</p>
 		{:else if details[keyFor(row)]?.status === 'error'}<p role="status">目標を読み込めませんでした。<button onclick={() => fetchDetails(row)}>再試行</button></p>
 		{:else if details[keyFor(row)]?.data?.milestones?.length}
-			<div class="milestones"><strong>目標と達成内容</strong>{#each details[keyFor(row)].data.milestones as item}<div><b>{money(item.amountYen)}</b> {item.unlock}</div>{/each}</div>
+			<div class="milestones"><strong>目標と達成内容</strong>{#each details[keyFor(row)].data.milestones as item}<div><b>{money(item.amountYen)}</b><span>{item.unlock}</span></div>{/each}</div>
 		{/if}
 	</div>
 {/snippet}
@@ -800,9 +836,14 @@
 	</div>
 	{#if settingsOpen}
 		<div class="settings">
-			<div class="options"><label><input type="checkbox" bind:checked={tableState.stripe} /> 交互の背景色</label><label><input type="checkbox" bind:checked={tableState.showLogo} /> グループロゴ</label></div>
+			<div class="options">
+				<label><input type="checkbox" bind:checked={tableState.stripe} /> 交互の背景色 {@render stripePreview(tableState.stripe)}</label>
+				<label><input type="checkbox" bind:checked={tableState.showLogo} /> グループロゴ {@render logoPreview(tableState.showLogo)}</label>
+				<label><input type="checkbox" bind:checked={swapDifferenceColors} /> 差額の赤と緑を入れ替える {@render differencePreview(swapDifferenceColors)}</label>
+			</div>
 			<div class="priority">
 				<div><strong>優先順</strong> <small>同じ値のプロジェクトを並べる順番</small></div>
+				{@render priorityPreview()}
 				{#each secondaryDraft as item, i (i)}<div>
 						{i + 1}. {label(item.key)}
 						<button onclick={() => setSecondary(i, { direction: -item.direction })}
@@ -875,7 +916,7 @@
 						<div class="phone-figures">
 							<b class="phone-total" style:color={fundingColor(colorScheme, row.total).text} style:background={fundingColor(colorScheme, row.total).background}>{money(row.total)}</b>
 							<div class="phone-average"><span>平均 {count(row) ? money(row.total / count(row)) : '—'}</span><span>/</span><span>{fmt(count(row))}人</span><span class="phone-days">{row.period != null ? row.period + '日間' : '—'}</span></div>
-							<div class="phone-goal"><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}—{/if}</span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
+							<div class="phone-goal"><span>差 <span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
 							{#if tableState.sort?.key.startsWith('price:')}{@const p = Number(tableState.sort.key.slice(6))}{@const v = rewardValue(row,p,sortMetric)}<div class="phone-selected">{label(tableState.sort.key)} {v == null ? (rewardValue(row,p,valueMetric) == null ? '設定なし' : '算出不可') : sortMetric.endsWith('比') ? percent(v) : sortMetric === '金額' ? money(v) : fmt(v) + '件'}</div>{/if}
 						</div>
 					</div>
@@ -1023,7 +1064,7 @@
 						</td>
 						<td class="amount"
 							><b>{money(rewardTotal(row))}</b><small class="amount-difference"
-								><span>差</span><span>{money(row.total - rewardTotal(row))}</span></small
+								><span>差</span><span class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</span></small
 							></td
 						><td class="event"
 							>{row.eventYear}年<small
@@ -1031,9 +1072,7 @@
 								class={'event-type ' + eventTone(row)}>{eventTypeOf(row)}</small
 							></td
 						><td class="goal"
-							>{money(
-								row.finalGoalYen ?? null
-							)}{#if goalPercentage(row) != null}{@const percentage =
+							>{money(row.finalGoalYen ?? null)}<small class="amount-difference" aria-label={'総支援額と目標額の差 ' + signedMoney(goalDifference(row))}><span>差</span><span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></small>{#if goalPercentage(row) != null}{@const percentage =
 									goalPercentage(row)}{@const color = goalColor(percentage)}<small
 									class="goal-rate"
 									style:background={color}
@@ -1225,15 +1264,17 @@
 					{:else}
 						<fieldset class="phone-layout"><legend>表示形式</legend>
 							<div class="phone-layout-toggle">
-								<label><input type="radio" bind:group={layoutDraft} value="ranking" onchange={() => logoDraft = tableState.showLogo} /><span>スマホ用一覧</span></label>
-								<label><input type="radio" bind:group={layoutDraft} value="pc" onchange={() => logoDraft = mobilePcLogo} /><span>PC用テーブル</span></label>
+								<label><input type="radio" bind:group={layoutDraft} value="ranking" onchange={() => logoDraft = tableState.showLogo} /><span>スマホ用一覧 <i class="layout-example list-example" aria-hidden="true"><i></i><i></i><i></i></i></span></label>
+								<label><input type="radio" bind:group={layoutDraft} value="pc" onchange={() => logoDraft = mobilePcLogo} /><span>PC用テーブル <i class="layout-example table-example" aria-hidden="true"><i></i><i></i><i></i></i></span></label>
 							</div>
 							<small>PC用テーブルは全列を横にスクロールして表示します。</small>
 						</fieldset>
 						{#if layoutDraft === 'pc'}<p class="phone-warning">PC表示では横スクロールが必要です。画面の幅によっては、表示が崩れたり、一部の操作がしづらくなったりします。</p>{/if}
-						<label class="phone-check"><input type="checkbox" bind:checked={logoDraft} /> グループロゴ</label>
-						<label class="phone-check"><input type="checkbox" bind:checked={stripeDraft} /> 交互の背景色</label>
+						<label class="phone-check"><input type="checkbox" bind:checked={logoDraft} /> グループロゴ {@render logoPreview(logoDraft)}</label>
+						<label class="phone-check"><input type="checkbox" bind:checked={stripeDraft} /> 交互の背景色 {@render stripePreview(stripeDraft)}</label>
+						<label class="phone-check"><input type="checkbox" bind:checked={differenceColorsDraft} /> 差額の赤と緑を入れ替える {@render differencePreview(differenceColorsDraft)}</label>
 						<strong>優先順 <small>同じ値のプロジェクトを並べる順番</small></strong>
+						{@render priorityPreview()}
 						{#each secondaryDraft as item, i}<div>{label(item.key)} <button onclick={() => setSecondary(i,{direction:-item.direction})}>{item.direction === -1 ? '降順' : '昇順'}</button><button aria-label="優先順を上へ" onclick={() => moveSecondary(i,-1)}>↑</button><button aria-label="優先順を下へ" onclick={() => moveSecondary(i,1)}>↓</button><button aria-label="削除" onclick={() => secondaryDraft = secondaryDraft.filter((_,n) => n !== i)}>×</button></div>{/each}
 						<label>追加<select onchange={(e) => { if (e.currentTarget.value) addSecondary(e.currentTarget.value); e.currentTarget.value = ''; }}><option value="">選択</option>{#each sortChoices as key}<option value={key}>{label(key)}</option>{/each}</select></label>
 					{/if}
@@ -1294,8 +1335,8 @@
 		.project-table.forced-pc .mobile-reward-controls { display:none; }
 		.phone-ranking article { border-bottom:1px solid var(--line); padding:8px 4px; }
 		.phone-ranking article.stripe { background:var(--stripe); }
-		.phone-row { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(176px, 49%); align-items:center; column-gap:6px; }
-		.phone-rank { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:44px; height:44px; padding:0; color:var(--ink); font-size:12px; }
+		.phone-row { display:grid; grid-template-columns:28px minmax(0,1fr) minmax(176px, 49%); align-items:center; column-gap:4px; }
+		.phone-rank { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:28px; height:44px; padding:0; color:var(--ink); font-size:12px; }
 		.phone-rank svg { width:11px; height:11px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform 220ms ease; }
 		.phone-rank[aria-expanded='true'] svg { transform:rotate(90deg); }
 		.phone-rank span { font-weight:700; line-height:1; letter-spacing:-.3px; }
@@ -1309,7 +1350,6 @@
 		.phone-average, .phone-goal { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px; margin-top:3px; font-size:11px; color:var(--muted); }
 		.phone-average span, .phone-goal span { white-space:nowrap; }
 		.phone-days { border-left:1px solid var(--line); padding-left:4px; color:var(--ink); }
-		.phone-goal b { padding:1px 3px; border-radius:3px; }
 		.phone-selected { font-size:11px; color:var(--accent); }
 		.mobile-detail { margin:8px 5px 2px 24px; padding:2px 6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); overflow-wrap:anywhere; }
 		.mobile-detail-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px; font-size:11px; }
@@ -1322,8 +1362,9 @@
 		.mobile-detail th:first-child, .mobile-detail td:first-child { text-align:left; }
 		.mobile-detail th { background:var(--head); font-weight:500; }
 		.mobile-detail tr.chosen { background:var(--highlight); font-weight:700; }
-		.mobile-color-key { display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:3px; }
 		.mobile-return { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-top:8px; font-size:12px; }
+		.mobile-goal-summary { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:8px 0; margin-bottom:8px; border-bottom:1px solid var(--line); font-size:12px; }
+		.mobile-goal-rate { padding:1px 3px; border-radius:3px; }
 		.project-table .phone-overlay { display:flex; position:fixed; inset:0; z-index:50; align-items:end; background:#1119; }
 		.phone-sheet { display:flex; flex-direction:column; width:100%; max-height:90dvh; background:var(--surface); color:var(--ink); border-radius:14px 14px 0 0; padding:8px 16px max(10px,env(safe-area-inset-bottom)); }
 		.phone-sheet header, .phone-sheet footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1332,7 +1373,7 @@
 		.phone-sheet select, .phone-sheet input[type=number] { width:62%; min-width:0; min-height:44px; font-size:16px; }
 		.phone-sheet fieldset { display:grid; gap:4px; border:0; padding:4px 0; }
 		.phone-sheet fieldset label { min-height:44px; display:flex; align-items:center; gap:8px; }
-		.phone-sheet-content > label.phone-check { justify-content:flex-start; gap:8px; }
+		.phone-sheet-content > label.phone-check { justify-content:flex-start; flex-wrap:wrap; gap:4px 8px; }
 		.phone-check input { margin:0; }
 		.phone-fund-slider { display:block; width:100%; min-height:32px; margin:0; accent-color:var(--accent); }
 		.phone-fund-bounds { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:12px; }
@@ -1542,8 +1583,22 @@
 		align-items: flex-start;
 	}
 	.options label {
-		white-space: nowrap;
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 5px;
 	}
+	.setting-example { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 400; }
+	.stripe-example { flex-direction: column; align-items: stretch; gap: 0; width: 30px; line-height: 11px; text-align: center; border: 1px solid var(--line); }
+	.stripe-example span { background: var(--surface); color: var(--muted); }
+	.stripe-example-enabled span:nth-child(2) { background: var(--stripe); }
+	.logo-example { padding: 2px 4px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+	.logo-example img { width: 17px; height: 17px; object-fit: cover; border-radius: 2px; }
+	.difference-example { gap: 8px; font-variant-numeric: tabular-nums; }
+	.priority-example { color: var(--muted); font-size: 11px; }
+	.layout-example { display: inline-flex; width: 28px; height: 21px; padding: 2px; border: 1px solid var(--line); background: var(--surface); gap: 2px; }
+	.layout-example i { display: block; flex: 1; background: var(--muted); opacity: .55; }
+	.list-example { flex-direction: column; }
 	.priority {
 		display: grid;
 		gap: 5px;
@@ -1892,7 +1947,7 @@
 	.fund-heading-slash {
 		margin-inline: 5px;
 	}
-	.amount .amount-difference {
+	.amount .amount-difference, .goal .amount-difference {
 		display: grid;
 		grid-template-columns: 1fr max-content;
 		gap: 8px;
@@ -2115,6 +2170,21 @@
 	.summary b {
 		color: var(--ink);
 	}
+	.difference-red, .summary b.difference-red { color: #b42332; }
+	.difference-green, .summary b.difference-green { color: #167043; }
+	.dark .difference-red, .dark .summary b.difference-red { color: #ff8c97; }
+	.dark .difference-green, .dark .summary b.difference-green { color: #78d9a0; }
+	.summary .summary-divider {
+		border-top: 1px solid var(--line);
+		padding-top: 7px;
+	}
+	.reward-color-key {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border-radius: 2px;
+		margin-right: 3px;
+	}
 	.detail-table {
 		overflow-x: auto;
 	}
@@ -2134,12 +2204,14 @@
 		overflow-wrap: anywhere;
 	}
 	.milestones > div {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 8px;
 		white-space: pre-line;
 		margin-top: 5px;
 	}
 	.milestones b {
-		display: inline-block;
-		min-width: 110px;
+		white-space: nowrap;
 	}
 	.empty {
 		text-align: center;
@@ -2404,7 +2476,7 @@
 		.project-table:not(.forced-pc) .main td.goal { grid-column:3/5; grid-row:2; text-align:right; }
 	}
 	@media (max-width: 360px) {
-		.phone-row { grid-template-columns: 44px minmax(0,1fr); }
+		.phone-row { grid-template-columns: 28px minmax(0,1fr); }
 		.phone-rank { grid-column: 1; grid-row: 1 / 3; }
 		.phone-identity { grid-column: 2; grid-row: 1; }
 		.phone-figures { grid-column: 2; grid-row: 2; }

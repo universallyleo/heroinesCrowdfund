@@ -1,11 +1,14 @@
 <script>
-	import favicon from '$lib/assets/hcf.png';
+	import favicon from '$lib/assets/favicon.svg?no-inline';
+	import faviconPng from '$lib/assets/hcf.png';
 
 	let { children } = $props();
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href={faviconPng} />
+	<link rel="icon" type="image/svg+xml" sizes="any" href={favicon} />
+	<link rel="apple-touch-icon" href={faviconPng} />
 </svelte:head>
 
 {@render children()}

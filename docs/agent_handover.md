@@ -68,6 +68,10 @@ agreed design. Apply later decisions over old prototypes. In particular:
   and achievement thresholds are 100%, 140% and 250%. Each threshold starts the
   higher tier. Its reward palette currently matches HEROINES but remains independent.
   HEROINES achievement has its own six bands, with exactly 250% in the fifth.
+- Display signed differences as total funding minus the goal or reward total. Positive
+  values are red and negative values green by default, with a saved color-swap option.
+  The advanced settings show live examples. Display preferences are stored locally
+  by the browser; filters and open breakdowns remain session-only.
 
 For current code, start at `src/routes/+page.svelte`, `src/lib/AgencyProjects.svelte`,
 `src/lib/ProjectDataTable.svelte`, `src/lib/projectTable.js` and `src/lib/agencyState.js`.

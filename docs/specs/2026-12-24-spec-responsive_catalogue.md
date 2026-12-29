@@ -80,7 +80,8 @@ same results. Keep the original snapshot immutable.
   Show the range, total count and page navigation. Clamp invalid pages after changes.
 - Keep the current sort, page, size, filters, metric, hidden prices and expanded project
   IDs separately for each agency during the session. Switching layouts uses the same
-  state. Refresh restores defaults. Do not persist settings in URLs or browser storage.
+  state. Persist display preferences and sort settings in browser storage, separately
+  for each agency where applicable. Filters and expanded projects remain session-only.
 - Retain member and duration sorting. Add independent sorts for the final goal,
   reward subtotal, difference, event year and selected reward metric at a given price.
   A quick sort starts on page 1. Use a visible direction indicator, an accessible
@@ -157,11 +158,15 @@ and supporters. Sort by the unrounded average. Display — for an undefined aver
   For [白空こあい](https://camp-fire.jp/projects/977796/view) the cell reads
   **8,600,000円**. Ignore the platform’s 100% goal. The table never needs to fetch
   or inspect the list of unlocks to show, sort or compare the final amount.
-- Below a known final goal, show reported total funding divided by the final goal
+- Below the final goal, show the signed difference between total funding and the
+  goal. Show — when the goal is unknown. Then show reported total funding divided by the final goal
   as a color-coded achievement percentage. Leave it absent if the goal is missing or zero.
   Use the six bands `<75%`, `75–<110%`, `110–<140%`, `140–<190%`,
   `190–250%` and `>250%`, using `#ffffb2`, `#fed976`, `#feb24c`, `#fd8d3c`,
   `#f03b20` and `#bd0026`, respectively.
+- Show signed goal and reward differences in red for positive values and green
+  for negative values. Let the user swap those colors in settings. Show examples
+  alongside the settings and remember the choice in browser storage.
 - Distinguish non-birthday event types with restrained colors adapted to each theme.
 - Configure funding, reward-price and goal-achievement colors independently for each
   agency. MAD’S iNK uses funding thresholds of ¥1.6m, ¥3m and ¥10m and achievement

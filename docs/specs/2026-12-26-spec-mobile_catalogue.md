@@ -24,9 +24,9 @@ subcards collapsed.
 1. 総支援額 in the existing funding tier colour.
 2. Average support, reported supporter count and campaign duration in smaller
    type, e.g. 平均 28,377円 / 194人 │ 18日間. Use a light divider before the duration.
-3. 達成率 with the small colour-coded percentage, followed by 目標 and the full
-   goal in yen, e.g. 達成率 131.1%　目標 4,200,000円. Use 達成率 —　目標 —
-   for missing goals. Wrap between fields if necessary and keep each unit with its value.
+3. 差, calculated as total funding minus the final goal, followed by 目標 and the
+   full goal in yen. Show + for a positive difference and − for a negative difference.
+   Use 差 —　目標 — for missing goals. Wrap between fields if necessary.
 
 Put the result count, 並べ替え, 絞り込み and 全て開く in one sticky row. 全て開く
 expands the current page, including every filtered project when 全件 is selected.
@@ -47,8 +47,9 @@ including zero counts, even if hidden in the other views. Use the following colu
 
 This example is the 1万円 row for 百宮みも. Use the full reward list to calculate
 each percentage. Show 算出不可 when the denominator is zero.
-Finish with リターン合計 and 差. Omit the repeated identity, funding summary,
-goal and duration in days. Only the external-link icon opens CAMPFIRE.
+Follow the table with リターン合計 and its difference, then the final goal, its
+difference and the achievement percentage. Separate these from the milestone list.
+Omit the repeated identity and duration in days. Only the external-link icon opens CAMPFIRE.
 
 Keep reward comparisons in 並べ替え. Choose the price, count, amount or either
 share, and direction. When sorted by a price, show the chosen measure and its

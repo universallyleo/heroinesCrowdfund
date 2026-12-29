@@ -46,7 +46,9 @@ runtime database API or LLM integration.
 - Snapshots load lazily and successful imports are cached. The parent page owns per-agency
   session settings; keyed `AgencyProjects` instances recreate tables/filter indexes. Switching
   back restores draft and applied filters independently, sort, page size, and page number.
-  Refresh returns to heroines and clears session memory. No localStorage or URL persistence.
+  Refresh returns to heroines. Display settings are stored in localStorage, including theme,
+  mobile layout, difference colors and per-agency table preferences. Filters and expanded rows
+  remain session-only. There is no URL persistence.
 - First visit shows all completed projects in snapshot order, 20 rows per page. Funding bounds
   derive from the selected data and round outward to thousands of yen. Apply/reset returns to
   page 1; reset preserves sort and page size. Loading, retry, reload, empty, and no-match UI is Japanese.

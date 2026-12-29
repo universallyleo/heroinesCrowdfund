@@ -7,10 +7,22 @@
 	import { createSelectionLoader, formatUpdateDate } from '$lib/agencyCatalog.js';
 	import { processAgencyData } from '$lib/procData.js';
 	import { createAgencyState } from '$lib/agencyState.js';
+	const storageKey = 'crowdfund-display-settings-v1';
+	function readSettings() {
+		try {
+			const value = JSON.parse(localStorage.getItem(storageKey) || '{}');
+			return value && typeof value === 'object' ? value : {};
+		}
+		catch { return {}; }
+	}
+	const saved = readSettings();
+	const savedAgencies = saved.agencies && typeof saved.agencies === 'object' ? saved.agencies : {};
+	const settingKeys = ['stripe', 'showLogo', 'secondary', 'pageSize', 'metric', 'priceSortBasis', 'hidden', 'sort', 'listingOrder', 'mobilePcLogo'];
 	let selectedId = $state(defaultAgencyId);
-	let darkMode = $state(false);
-	let mobileLayout = $state('ranking');
+	let darkMode = $state(saved.darkMode === true);
+	let mobileLayout = $state(saved.mobileLayout === 'pc' ? 'pc' : 'ranking');
 	let lastMobileLayout = $state('ranking');
+	let swapDifferenceColors = $state(saved.swapDifferenceColors === true);
 	$effect(() => {
 		document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
 		return () => {
@@ -20,11 +32,26 @@
 	let selected = $derived(agencies.find((agency) => agency.id === selectedId));
 	let result = $state({ status: 'loading' });
 	let sessions = $state({});
+	$effect(() => {
+		const agencies = { ...savedAgencies };
+		for (const [id, state] of Object.entries(sessions)) {
+			agencies[id] = Object.fromEntries(settingKeys.map((key) => [key, $state.snapshot(state[key])]));
+		}
+		try { localStorage.setItem(storageKey, JSON.stringify({ darkMode, mobileLayout, swapDifferenceColors, agencies })); }
+		catch { /* The site still works when storage is unavailable. */ }
+	});
 	const select = createSelectionLoader(async (id) => processAgencyData(await loadAgency(id)));
 	function load(id) {
 		result = { status: 'loading' };
 		select(id, (value) => {
-			if (value.status === 'ready' && !sessions[id]) sessions[id] = createAgencyState(value.data);
+			if (value.status === 'ready' && !sessions[id]) {
+				const state = createAgencyState(value.data);
+				const preferences = savedAgencies[id];
+				if (preferences && typeof preferences === 'object') {
+					for (const key of settingKeys) if (preferences[key] !== undefined) state[key] = preferences[key];
+				}
+				sessions[id] = state;
+			}
 			result = { ...value, agencyId: id };
 		});
 	}
@@ -88,6 +115,7 @@
 					view={result.data}
 					agencyId={result.agencyId}
 					bind:darkMode
+					bind:swapDifferenceColors
 					bind:mobileLayout
 					bind:lastMobileLayout
 					bind:settings={sessions[result.agencyId]}
