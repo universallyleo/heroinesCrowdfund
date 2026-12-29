@@ -68,10 +68,19 @@ agreed design. Apply later decisions over old prototypes. In particular:
   and achievement thresholds are 100%, 140% and 250%. Each threshold starts the
   higher tier. Its reward palette currently matches HEROINES but remains independent.
   HEROINES achievement has its own six bands, with exactly 250% in the fifth.
-- Display signed differences as total funding minus the goal or reward total. Positive
+- Display the signed goal difference as total funding minus the goal. Positive
   values are red and negative values green by default, with a saved color-swap option.
+  The reward difference is displayed without color or a plus sign.
   The advanced settings show live examples. Display preferences are stored locally
   by the browser; filters and open breakdowns remain session-only.
+- Group filters show one row per group. Expand 兼任 to include or exclude a shared
+  member's joint projects. The same shared project is excluded through every group
+  that lists it, while single-group projects remain. Draft and applied exclusions
+  stay in the agency's session state and reset with other filters.
+- The member panel has separate show-only and exclude selectors with group
+  headings. Selecting a name in the exclude selector adds it immediately to a
+  removable list. Member exclusions apply after group filters and remain in the
+  agency's session state until reset or removal.
 
 For current code, start at `src/routes/+page.svelte`, `src/lib/AgencyProjects.svelte`,
 `src/lib/ProjectDataTable.svelte`, `src/lib/projectTable.js` and `src/lib/agencyState.js`.

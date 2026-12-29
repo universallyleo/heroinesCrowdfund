@@ -7,6 +7,7 @@
 	import { createSelectionLoader, formatUpdateDate } from '$lib/agencyCatalog.js';
 	import { processAgencyData } from '$lib/procData.js';
 	import { createAgencyState } from '$lib/agencyState.js';
+	import { migrateRewardMetric } from '$lib/projectTable.js';
 	const storageKey = 'crowdfund-display-settings-v1';
 	function readSettings() {
 		try {
@@ -48,7 +49,8 @@
 				const state = createAgencyState(value.data);
 				const preferences = savedAgencies[id];
 				if (preferences && typeof preferences === 'object') {
-					for (const key of settingKeys) if (preferences[key] !== undefined) state[key] = preferences[key];
+					for (const key of settingKeys) if (preferences[key] !== undefined)
+						state[key] = key === 'metric' ? migrateRewardMetric(preferences[key]) : preferences[key];
 				}
 				sessions[id] = state;
 			}

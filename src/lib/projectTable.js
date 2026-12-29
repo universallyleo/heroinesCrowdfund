@@ -1,5 +1,12 @@
 // Standalone table calculations. All input rows remain unchanged.
-export const metricNames = ['人数', '金額', '人数比', '金額比'];
+// Reward counts measure selections. Project-level supporters are stored separately in rest.
+export const metricNames = ['支援数', '金額', '支援数比', '金額比'];
+// Migrate preferences saved before reward selections were distinguished from supporters.
+export function migrateRewardMetric(metric) {
+	if (metric === '人数') return '支援数';
+	if (metric === '人数比') return '支援数比';
+	return metric;
+}
 export const money = (value) =>
 	value == null ? '—' : Math.round(value).toLocaleString('ja-JP') + '円';
 export const priceLabel = (price) =>
@@ -28,9 +35,9 @@ export function rewardValue(row, price, metric) {
 	const [p, count] = match;
 	const totalCount = all.reduce((sum, [, n]) => sum + n, 0);
 	const totalAmount = all.reduce((sum, [cost, n]) => sum + cost * n, 0);
-	if (metric === '人数') return count;
+	if (metric === '支援数') return count;
 	if (metric === '金額') return p * count;
-	if (metric === '人数比') return totalCount ? count / totalCount : null;
+	if (metric === '支援数比') return totalCount ? count / totalCount : null;
 	return totalAmount ? (p * count) / totalAmount : null;
 }
 
@@ -56,6 +63,10 @@ export function getValue(row, key, metric) {
 			return row.total - rewardTotal(row);
 		case 'goal':
 			return row.finalGoalYen ?? null;
+		case 'goalDifference':
+			return Number.isFinite(row.finalGoalYen) && row.finalGoalYen > 0 && Number.isFinite(row.total)
+				? row.total - row.finalGoalYen
+				: null;
 		case 'goalRate':
 			return row.finalGoalYen > 0 ? row.total / row.finalGoalYen : null;
 		case 'period':

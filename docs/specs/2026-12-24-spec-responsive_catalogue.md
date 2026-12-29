@@ -67,10 +67,29 @@ same results. Keep the original snapshot immutable.
   any listed member of a joint project where applicable. Use inclusive funding bounds
   in 1,000円 steps. Preview the matched count once per project. Keep apply and reset
   actions visible while options scroll.
+- The group list has one row per group. Groups with joint projects have an expandable
+  兼任 control. Its child rows name the member and other group and let the user
+  include or exclude that shared project combination. The same shared combination
+  stays in sync in both groups. Exclusion wins even if both groups are selected.
+  Single-group projects remain visible. Group counts update with the exclusions,
+  and matched projects are counted only once. These choices are session filters,
+  not saved display settings. Checking a group with joint projects opens its 兼任
+  rows automatically; unchecking the group closes them. A control before
+  すべて選択 opens or closes all 兼任 rows without changing which projects match.
 - Place group and member controls in the member column header, and the funding range
   in the total-funding header. On phones expose equivalent controls above the ranking list.
   Each panel applies or clears only its own criteria, keeping other drafts and applied
   filters intact. The funding panel accepts both numeric values and range sliders.
+- The member panel has separate selectors for 表示するメンバー and 除外するメンバー,
+  with a divider between them. Group headings divide the names inside both
+  selectors and cannot be selected as members. Choosing a member in the first
+  selector keeps the current show-only behavior. Choosing one in the second
+  immediately adds the name to a removable 除外したメンバー list below it. Multiple
+  names can be excluded. Removing
+  a name lets that member appear again under the remaining group and project rules.
+  Exclusion applies after group matching and removes a joint-member project if any
+  named member is excluded. A divider separates the ordering controls from the
+  group controls. Apply and reset treat these names as session filters.
 - In the member panel offer group and member sorting, including a second sort key and
   independent directions. Sort a collaboration by its first listed group and retain
   unrelated tie-breakers. Show the active order in the footer.
@@ -83,7 +102,8 @@ same results. Keep the original snapshot immutable.
   state. Persist display preferences and sort settings in browser storage, separately
   for each agency where applicable. Filters and expanded projects remain session-only.
 - Retain member and duration sorting. Add independent sorts for the final goal,
-  reward subtotal, difference, event year and selected reward metric at a given price.
+  its signed difference from total funding, achievement percentage, reward subtotal,
+  reward difference, event year and selected reward metric at a given price.
   A quick sort starts on page 1. Use a visible direction indicator, an accessible
   control name and an announced sort description, including any tie-breakers.
 
@@ -161,12 +181,16 @@ and supporters. Sort by the unrounded average. Display — for an undefined aver
 - Below the final goal, show the signed difference between total funding and the
   goal. Show — when the goal is unknown. Then show reported total funding divided by the final goal
   as a color-coded achievement percentage. Leave it absent if the goal is missing or zero.
+  In the PC heading, place separate 差額 and 達成率 sort arrows on the second line,
+  with 差額 to the left. Sort 差額 by total funding minus the final goal and keep
+  unknown goals last in either direction.
   Use the six bands `<75%`, `75–<110%`, `110–<140%`, `140–<190%`,
   `190–250%` and `>250%`, using `#ffffb2`, `#fed976`, `#feb24c`, `#fd8d3c`,
   `#f03b20` and `#bd0026`, respectively.
-- Show signed goal and reward differences in red for positive values and green
-  for negative values. Let the user swap those colors in settings. Show examples
-  alongside the settings and remember the choice in browser storage.
+- Show signed goal differences in red for positive values and green for negative
+  values. Let the user swap those colors in settings. Show examples alongside the
+  settings and remember the choice in browser storage. Show the reward difference
+  without color or a plus sign.
 - Distinguish non-birthday event types with restrained colors adapted to each theme.
 - Configure funding, reward-price and goal-achievement colors independently for each
   agency. MAD’S iNK uses funding thresholds of ¥1.6m, ¥3m and ¥10m and achievement
@@ -222,6 +246,21 @@ choose whether price arrows rank by the values or their ratios.
 | 金額（千円）  | Unit price times count, displayed in thousands of yen. Use exact yen in 内訳. |
 | 支援数比（%） | The bar paired with 支援数: count divided by all reward counts.               |
 | 金額比（%）   | The bar paired with 金額: amount divided by the full リターン合計.            |
+
+#### Reward counts and supporters
+
+- A reward's 支援数 is the number recorded for that reward, treated as a count of
+  reward selections. It is not necessarily a count of distinct people. Show the
+  value without 人 or 件 in the 内訳 table. Its headings remain 支援数 and 支援数比.
+- 支援数比 divides that reward count by the sum of all reward counts for the
+  project, including prices hidden from the table. It does not use the project's
+  supporter count as its denominator.
+- The overall supporter count is the separate project-level `rest` value, exposed
+  as `totalpatrons`. It is displayed with 人 and is the denominator for 平均支援額.
+  Do not assume it equals the sum of reward counts.
+- Internal reward metric keys are `支援数` and `支援数比`, separate from
+  the project-level supporter count. Previously saved preferences using the
+  legacy keys `人数` and `人数比` must be migrated when read.
 
 - Provide a question-mark control in the reward header for the percentage denominators,
   zero support and unavailable reward prices.

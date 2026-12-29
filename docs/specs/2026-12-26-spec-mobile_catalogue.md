@@ -24,16 +24,21 @@ subcards collapsed.
 1. 総支援額 in the existing funding tier colour.
 2. Average support, reported supporter count and campaign duration in smaller
    type, e.g. 平均 28,377円 / 194人 │ 18日間. Use a light divider before the duration.
-3. 差, calculated as total funding minus the final goal, followed by 目標 and the
-   full goal in yen. Show + for a positive difference and − for a negative difference.
-   Use 差 —　目標 — for missing goals. Wrap between fields if necessary.
+3. 目標 and the full goal in yen, followed by 差, calculated as total funding
+   minus the final goal. Show + for a positive difference and − for a negative difference.
+   Use 目標 —　差 — for missing goals. Wrap between fields if necessary.
 
 Put the result count, 並べ替え, 絞り込み and 全て開く in one sticky row. 全て開く
 expands the current page, including every filtered project when 全件 is selected.
 Switch to 全て閉じる when all projects on the page are open. Preserve individual
 chevrons, the visible project and the expansion state on other pages.
 
-Start the subcard with event year and type and campaign dates.
+In the mobile 絞り込み sheet, place 開催年 and イベント side by side. Then show the
+グループ accordion and 表示するメンバー selector, followed by 除外するメンバー and its
+exclusion list, then the funding range controls. Separate these four sections
+with thin horizontal rules.
+
+Start the subcard with event year and type.
 Place a proportional reward bar between this line and the itemized rewards. Label
 it 支援数比 by default or 金額比 when comparing amounts. Keep the desktop price
 colours and match each segment to a small colour marker beside the price in the
@@ -47,8 +52,11 @@ including zero counts, even if hidden in the other views. Use the following colu
 
 This example is the 1万円 row for 百宮みも. Use the full reward list to calculate
 each percentage. Show 算出不可 when the denominator is zero.
-Follow the table with リターン合計 and its difference, then the final goal, its
-difference and the achievement percentage. Separate these from the milestone list.
+Follow the table with two rows for リターン合計 and 最終目標額. Align their labels,
+amounts and differences in three columns. Put the achievement percentage below the
+goal difference. Below those rows, use the same three columns for クラファ期間,
+the start and end dates on separate lines, and the number of days. Separate these
+rows from the milestone list.
 Omit the repeated identity and duration in days. Only the external-link icon opens CAMPFIRE.
 
 Keep reward comparisons in 並べ替え. Choose the price, count, amount or either
@@ -114,6 +122,8 @@ the full member cell when the table returns to the left edge.
 - Retain group multi-selection, dependent member choices, event year and type,
   and yen bounds. Closing keeps an unapplied draft. Apply or clear returns to page 1.
   Retain per-agency state, global rank across pages, 20 rows by default and 全件.
+  The group disclosure uses the same expandable 兼任 member rows as PC.
+  The member selector also uses the same show-only and removable exclusion list as PC.
 - Expand 内訳 inline by project ID. Pair each count and subtotal with its share.
   Keep project notes when relevant and support published milestones when available.
   Use the existing [detail loading contract](2026-12-25-spec-project_data_architecture.md#browser-behaviour).

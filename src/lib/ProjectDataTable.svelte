@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import {
 		metricNames,
+		migrateRewardMetric,
 		money,
 		percent,
 		priceLabel,
@@ -14,8 +15,9 @@
 		sortProjects
 	} from './projectTable.js';
 	import GroupFilter from './GroupFilter.svelte';
+	import MemberFilter from './MemberFilter.svelte';
 	import HorizontalScrollbar from './HorizontalScrollbar.svelte';
-	import { applyFundingFilters, applyMemberFilters, createAgencyState, resetFilters } from './agencyState.js';
+	import { applyFundingFilters, applyMemberFilters, createAgencyState, filterAgencyRows, resetFilters } from './agencyState.js';
 	import { agencyColors, fundingColor, goalBandIndex, goalColor as colorGoal, goalColorDescription, rewardColor as colorReward } from './agencyColors.js';
 
 	const defaults = () => ({
@@ -23,7 +25,7 @@
 		pageSize: 20,
 		sort: null,
 		secondary: [],
-		metric: '人数',
+		metric: '支援数',
 		priceSortBasis: 'order',
 		listingOrder: false,
 		hidden: [],
@@ -69,15 +71,16 @@
 	let mobileSortKey = $state('');
 	let mobileSortDirection = $state('-1');
 	let mobilePrice = $state('');
-	let mobileMetric = $state('人数');
+	let mobileMetric = $state('支援数');
 	$effect(() => {
 		if (mobileLayout === 'cards') mobileLayout = 'ranking';
 	});
-	let mobileFilterMembers = $derived(
-		mobileDraft && filterView
-			? [...new Set(mobileDraft.groups.flatMap((group) => [...(filterView.gpMap.get(group)?.mbs ?? [])]))].sort(collator.compare)
-			: []
-	);
+	$effect(() => {
+		const metric = migrateRewardMetric(tableState.metric);
+		if (metric !== tableState.metric) tableState.metric = metric;
+	});
+	let mobileMemberGroups = $derived(groupedMembers(mobileDraft));
+	let mobileFilterMembers = $derived([...new Set(mobileMemberGroups.flatMap((group) => group.members))]);
 	async function openMobilePanel(panel, event) {
 		mobileAnchor = event.currentTarget;
 		mobileError = '';
@@ -107,7 +110,7 @@
 	}
 	function applyMobileSort() {
 		if (mobileSortKey === 'price') {
-			tableState.metric = mobileMetric.startsWith('金額') ? '金額' : '人数';
+			tableState.metric = mobileMetric.startsWith('金額') ? '金額' : '支援数';
 			tableState.priceSortBasis = mobileMetric.endsWith('比') ? 'ratio' : 'value';
 		}
 		tableState.sort = mobileSortKey ? { key: mobileSortKey === 'price' ? 'price:' + mobilePrice : mobileSortKey, direction: Number(mobileSortDirection) } : null;
@@ -197,23 +200,28 @@
 		return value ? { key, direction: Number(direction) } : null;
 	};
 	const collator = new Intl.Collator('ja');
+	function groupedMembers(draft) {
+		if (!filterView || !draft) return [];
+		const groups = new Map([...draft.groups].sort(collator.compare).map((group) => [group, new Set()]));
+		const rows = filterAgencyRows(filterView.processedData, { ...draft, member: '', excludedMembers: [], year: '', type: '', minFund: -Infinity, maxFund: Infinity });
+		for (const row of rows) {
+			for (const group of row.group) {
+				const members = groups.get(group);
+				if (members) for (const name of row.member.split(',')) members.add(name.trim());
+			}
+		}
+		return [...groups].filter(([, members]) => members.size).map(([group, members]) => ({ group, members: [...members].sort(collator.compare) }));
+	}
 	let groupsAvailable = $derived(
 		filterView ? [...filterView.gpMap.keys()].sort(collator.compare) : []
 	);
-	let filterMembers = $derived(
-		filterView && tableState.draft
-			? [
-					...new Set(
-						tableState.draft.groups.flatMap((gp) => [...(filterView.gpMap.get(gp)?.mbs ?? [])])
-					)
-				].sort(collator.compare)
-			: []
-	);
+	let filterMemberGroups = $derived(groupedMembers(tableState.draft));
+	let filterMembers = $derived([...new Set(filterMemberGroups.flatMap((group) => group.members))]);
 	let fundBounds = $derived(filterView ? createAgencyState(filterView).draft : null);
 	let memberFiltered = $derived(
 		filterView &&
 			tableState.applied &&
-			(tableState.applied.groups.length !== groupsAvailable.length || tableState.applied.member)
+			(tableState.applied.groups.length !== groupsAvailable.length || tableState.applied.excludedCollaborations?.length || tableState.applied.member || tableState.applied.excludedMembers?.length)
 	);
 	let fundingFiltered = $derived(
 		filterView &&
@@ -229,7 +237,7 @@
 	function positionFilter() {
 		if (!filterAnchor) return;
 		const rect = filterAnchor.getBoundingClientRect();
-		const width = Math.min(300, window.innerWidth - 16);
+		const width = Math.min(filterPanel === 'member' ? 370 : 300, window.innerWidth - 16);
 		filterPosition = {
 			left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
 			top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 150))
@@ -261,7 +269,9 @@
 		if (kind === 'member') {
 			if (clear) {
 				tableState.draft.groups = [...groupsAvailable];
+				tableState.draft.excludedCollaborations = [];
 				tableState.draft.member = '';
+				tableState.draft.excludedMembers = [];
 				if (memberSortKeys.includes(tableState.sort?.key)) tableState.sort = null;
 				tableState.secondary = tableState.secondary.filter(
 					(entry) => !memberSortKeys.includes(entry.key)
@@ -308,6 +318,7 @@
 		subtotal: 'リターン合計',
 		difference: '差額',
 		goal: '最終目標額',
+		goalDifference: '目標との差額',
 		goalRate: '達成率',
 		period: 'クラファ期間',
 		year: '開催年'
@@ -380,7 +391,7 @@
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		tableSection?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 	}
-	const metricLabel = (metric) => metric.replace('人数', '支援数');
+	const metricLabel = (metric) => metric;
 	const label = (key) =>
 		key.startsWith('price:')
 			? priceLabel(Number(key.slice(6))) + '円の' + metricLabel(sortMetric)
@@ -402,8 +413,8 @@
 		[...new Set(filtered.flatMap((r) => rewards(r).map(([p]) => p)))].sort((a, b) => a - b)
 	);
 	let visible = $derived(available.filter((p) => !tableState.hidden.includes(p)));
-	let valueMetric = $derived(tableState.metric.startsWith('金額') ? '金額' : '人数');
-	let ratioMetric = $derived(valueMetric === '金額' ? '金額比' : '人数比');
+	let valueMetric = $derived(tableState.metric.startsWith('金額') ? '金額' : '支援数');
+	let ratioMetric = $derived(valueMetric === '金額' ? '金額比' : '支援数比');
 	let sortMetric = $derived(tableState.priceSortBasis === 'ratio' ? ratioMetric : valueMetric);
 	let sorted = $derived(tableState.listingOrder ? [...filtered] : sortProjects(filtered, tableState.sort, tableState.secondary, sortMetric));
 	let pageSize = $derived(
@@ -433,6 +444,7 @@
 		'subtotal',
 		'difference',
 		'goal',
+		'goalDifference',
 		'goalRate',
 		'period',
 		'year',
@@ -442,7 +454,7 @@
 	$effect(() => {
 		if (tableState.metric.endsWith('比')) {
 			tableState.priceSortBasis = 'ratio';
-			tableState.metric = tableState.metric.startsWith('金額') ? '金額' : '人数';
+			tableState.metric = tableState.metric.startsWith('金額') ? '金額' : '支援数';
 		}
 		if (available.length && !visible.length)
 			tableState.hidden = tableState.hidden.filter((p) => !available.includes(p));
@@ -588,12 +600,13 @@
 				<p class="project-note">{projectNotes[projectId(row)].text}</p>
 			{/if}
 			<div><span>総支援額</span><b>{money(row.total)}</b></div>
+			<div class="summary-average"><span>平均</span><span>{count(row) ? money(row.total / count(row)) : '—'}</span><span>/</span><span>{fmt(count(row))}人</span></div>
 			<div class="summary-divider"><span>リターン合計</span><b>{money(rewardTotal(row))}</b></div>
-			<div><span>差額</span><b class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</b></div>
+			<div><span>差額</span><b>{money(row.total - rewardTotal(row))}</b></div>
 			<div class="summary-divider"><span>最終目標額</span><b>{money(row.finalGoalYen ?? null)}</b></div>
 			<div><span>目標との差</span><b class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</b></div>
-			<div><span>達成率</span><b>{goalPercentage(row) == null ? '—' : goalPercentage(row).toFixed(1) + '%'}</b></div>
-			<div><span>クラファ期間</span><b>{row.start} 〜 {row.end}</b></div>
+			<div><span>達成率</span>{#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b class="summary-goal-rate" style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}<b>—</b>{/if}</div>
+			<div class="summary-divider"><span>クラファ期間</span><b class="summary-period"><span>{row.start} 〜 {row.end}</span><small>{row.period != null ? row.period + '日' : '—'}</small></b></div>
 		</div>
 		<div class="detail-table">
 			<table aria-label={member(row) + 'のリターン明細'}>
@@ -603,10 +616,10 @@
 				<tbody
 					>{#each rewards(row) as [p, n], i (p)}
 						<tr
-							><td><span class="reward-color-key" style:background={rewardColor(i, rewards(row).length, p)} aria-hidden="true"></span>{money(p)}</td><td>{fmt(n)}人</td><td>{money(p * n)}</td><td
-								>{rewardValue(row, p, '人数比') == null
+							><td class="detail-price"><span class="reward-color-key" style:background={rewardColor(i, rewards(row).length, p)} aria-hidden="true"></span>{money(p)}</td><td>{fmt(n)}</td><td>{money(p * n)}</td><td
+								>{rewardValue(row, p, '支援数比') == null
 									? '算出不可'
-									: percent(rewardValue(row, p, '人数比'))}</td
+									: percent(rewardValue(row, p, '支援数比'))}</td
 							><td
 								>{rewardValue(row, p, '金額比') == null
 									? '算出不可'
@@ -624,7 +637,7 @@
 				目標を読み込めませんでした。 <button onclick={() => fetchDetails(row)}>再試行</button>
 			</div>
 		{:else if details[keyFor(row)]?.data?.milestones?.length}
-			<div class="milestones">
+			<div class="milestones milestones-list">
 				<strong>目標と達成内容</strong
 				>{#each details[keyFor(row)].data.milestones as item, i (i)}<div>
 						<b>{money(item.amountYen)}</b>
@@ -691,7 +704,7 @@
 			<strong>リターン単価別</strong>
 			<div class="reward-actions">
 				<div class="metric-toggle" role="group" aria-label="表示する指標">
-					<button aria-pressed={valueMetric === '人数'} onclick={() => (tableState.metric = '人数')}>支援数</button>
+					<button aria-pressed={valueMetric === '支援数'} onclick={() => (tableState.metric = '支援数')}>支援数</button>
 					<button aria-pressed={valueMetric === '金額'} onclick={() => (tableState.metric = '金額')}>支援金額</button>
 				</div>
 				<button
@@ -707,7 +720,7 @@
 					tableState.priceSortBasis = tableState.priceSortBasis === 'ratio' ? 'order' : tableState.priceSortBasis === 'order' ? 'value' : 'ratio';
 					if (tableState.priceSortBasis === 'order') { tableState.sort = null; tableState.listingOrder = false; }
 				tableState.page = 1;
-				}}>{tableState.priceSortBasis === 'order' ? '掲載順' : tableState.priceSortBasis === 'ratio' ? '比例順' : valueMetric === '人数' ? '件数順' : '金額順'} ↕</button
+				}}>{tableState.priceSortBasis === 'order' ? '掲載順' : tableState.priceSortBasis === 'ratio' ? '比例順' : valueMetric === '支援数' ? '件数順' : '金額順'} ↕</button
 				><button aria-expanded={columnsOpen} onclick={() => (columnsOpen = !columnsOpen)}
 					>▥ 表示列</button
 				>
@@ -762,7 +775,6 @@
 	<div class="mobile-detail" id={'mobile-detail-' + agencyId + '-' + projectId(row)}>
 		<div class="mobile-detail-header">
 			<strong>{row.eventYear}年 {eventTypeOf(row)}</strong>
-			<span>{row.start} 〜 {row.end}</span>
 		</div>
 		<div class="mobile-mix"><span>{metricLabel(ratioMetric)}</span>{@render mobileBar(row)}</div>
 		<table aria-label={member(row) + 'のリターン内訳'}>
@@ -770,18 +782,21 @@
 			<tbody>{#each parts as [p,n], i (p)}
 				<tr class:chosen={tableState.sort?.key === 'price:' + p}>
 					<td><span class="reward-color-key" style:background={rewardColor(i, parts.length, p)} aria-hidden="true"></span>{money(p)}</td><td>{fmt(n)}</td>
-					<td>{rewardValue(row,p,'人数比') == null ? '算出不可' : percent(rewardValue(row,p,'人数比'))}</td>
+					<td>{rewardValue(row,p,'支援数比') == null ? '算出不可' : percent(rewardValue(row,p,'支援数比'))}</td>
 					<td>{money(p*n)}</td><td>{rewardValue(row,p,'金額比') == null ? '算出不可' : percent(rewardValue(row,p,'金額比'))}</td>
 				</tr>
 			{/each}</tbody>
 		</table>
-		<div class="mobile-return"><span>リターン合計 <b>{money(rewardTotal(row))}</b></span><span>差 <span class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</span></span></div>
-		<div class="mobile-goal-summary"><span>最終目標額 <b>{money(row.finalGoalYen ?? null)}</b></span><span>差 <span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></span><span>達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b class="mobile-goal-rate" style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}—{/if}</span></div>
+		<div class="mobile-totals">
+			<span>リターン合計</span><b>{money(rewardTotal(row))}</b><span class="mobile-total-difference"><span>差</span><span>{money(row.total - rewardTotal(row))}</span></span>
+			<span>最終目標額</span><b>{money(row.finalGoalYen ?? null)}</b><span class="mobile-total-difference"><span>差</span><span class={differenceTone(goalDifference(row))} class:long-difference={Math.abs(goalDifference(row) ?? 0) >= 10_000_000}>{signedMoney(goalDifference(row))}</span><span class="mobile-total-rate">達成率 {#if goalPercentage(row) != null}{@const rate = goalPercentage(row)}<b class="mobile-goal-rate" style:background={goalColor(rate)} style:color={goalTextColor(rate)}>{rate.toFixed(1)}%</b>{:else}—{/if}</span></span>
+			<span>クラファ期間</span><span class="mobile-duration-dates"><span>{row.start || '—'}</span><span>{row.end || '—'}</span></span><span class="mobile-duration-days">{row.period != null ? row.period + '日' : '—'}</span>
+		</div>
 		{#if projectNotes[projectId(row)]?.text}<p>{projectNotes[projectId(row)].text}</p>{/if}
 		{#if details[keyFor(row)]?.status === 'loading'}<p role="status">目標を読み込んでいます…</p>
 		{:else if details[keyFor(row)]?.status === 'error'}<p role="status">目標を読み込めませんでした。<button onclick={() => fetchDetails(row)}>再試行</button></p>
 		{:else if details[keyFor(row)]?.data?.milestones?.length}
-			<div class="milestones"><strong>目標と達成内容</strong>{#each details[keyFor(row)].data.milestones as item}<div><b>{money(item.amountYen)}</b><span>{item.unlock}</span></div>{/each}</div>
+			<div class="milestones milestones-list"><strong>目標と達成内容</strong>{#each details[keyFor(row)].data.milestones as item}<div><b>{money(item.amountYen)}</b><span>{item.unlock}</span></div>{/each}</div>
 		{/if}
 	</div>
 {/snippet}
@@ -892,7 +907,7 @@
 			{#if tableState.sort}<small>{label(tableState.sort.key)} {tableState.sort.direction === -1 ? '▼' : '▲'}</small>{/if}
 			{#if filterView && (memberFiltered || fundingFiltered || tableState.year || tableState.type)}
 				<small>絞り込み:
-					{#if memberFiltered}<span>{tableState.applied.member || 'グループ ' + tableState.applied.groups.length + '件'}</span>{/if}
+					{#if memberFiltered}<span>{tableState.applied.member || 'グループ ' + tableState.applied.groups.length + '件'}{tableState.applied.excludedCollaborations?.length ? '・兼任を一部除外' : ''}{tableState.applied.excludedMembers?.length ? '・メンバー ' + tableState.applied.excludedMembers.length + '名を除外' : ''}</span>{/if}
 					{#if tableState.year}<span> {tableState.year}年</span>{/if}{#if tableState.type}<span> {tableState.type}</span>{/if}
 					{#if fundingFiltered}<span> {money(tableState.applied.minFund * 1000)}〜{money(tableState.applied.maxFund * 1000)}</span>{/if}
 					<button onclick={() => { resetFilters(tableState, filterView); mobileDraft = null; tableState.mobileFilterDraft = null; }}>条件をリセット</button>
@@ -916,7 +931,7 @@
 						<div class="phone-figures">
 							<b class="phone-total" style:color={fundingColor(colorScheme, row.total).text} style:background={fundingColor(colorScheme, row.total).background}>{money(row.total)}</b>
 							<div class="phone-average"><span>平均 {count(row) ? money(row.total / count(row)) : '—'}</span><span>/</span><span>{fmt(count(row))}人</span><span class="phone-days">{row.period != null ? row.period + '日間' : '—'}</span></div>
-							<div class="phone-goal"><span>差 <span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></span><span>目標 {money(row.finalGoalYen ?? null)}</span></div>
+							<div class="phone-goal"><span>目標 {money(row.finalGoalYen ?? null)}</span><span class="phone-goal-difference"><span>差</span><span class={differenceTone(goalDifference(row))} class:long-difference={Math.abs(goalDifference(row) ?? 0) >= 10_000_000}>{signedMoney(goalDifference(row))}</span></span></div>
 							{#if tableState.sort?.key.startsWith('price:')}{@const p = Number(tableState.sort.key.slice(6))}{@const v = rewardValue(row,p,sortMetric)}<div class="phone-selected">{label(tableState.sort.key)} {v == null ? (rewardValue(row,p,valueMetric) == null ? '設定なし' : '算出不可') : sortMetric.endsWith('比') ? percent(v) : sortMetric === '金額' ? money(v) : fmt(v) + '件'}</div>{/if}
 						</div>
 					</div>
@@ -983,8 +998,8 @@
 						{#if current('group')}<small class="member-sort-status"
 								>グループ{current('group') === 1 ? '↑' : '↓'}</small
 							>{/if}</th
-					><th rowspan="2" class="fundhead"
-						><div>
+					><th rowspan="2" class="fundhead two-line-head"
+						><div class="heading-primary">
 							{#if filterView}<button
 									class:filter-active={fundingFiltered}
 									class="column-filter"
@@ -993,17 +1008,15 @@
 								>{:else}総支援額{/if}
 							{@render sortArrow('total')}
 						</div>
-						<div>
-							平均 {@render sortArrow('average')} <span class="fund-heading-slash">/</span> 人数 {@render sortArrow(
-								'count'
-							)}
+						<div class="heading-secondary">
+							<span>平均 {@render sortArrow('average')}</span><span class="fund-heading-slash">/</span><span>人数 {@render sortArrow('count')}</span>
 						</div></th
 					><th rowspan="2" class="periodhead">クラファ期間 {@render sortArrow('period')}</th><th
 						colspan={Math.max(1, visible.length)}
 						class="rewardhead">{@render rewardControls()}</th
-					><th rowspan="2" class="amounthead"
-						><div>リターン合計 {@render sortArrow('subtotal')}</div>
-						<div class="difference-heading">差額 {@render sortArrow('difference')}</div></th
+					><th rowspan="2" class="amounthead two-line-head"
+						><div class="heading-primary">リターン合計 {@render sortArrow('subtotal')}</div>
+						<div class="heading-secondary"><span>差額 {@render sortArrow('difference')}</span></div></th
 					><th rowspan="2" class="eventhead"
 						><button aria-label="イベントの絞り込みと並べ替え" aria-expanded={eventOpen} onclick={openEvent}>イベント <svg class="member-filter-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h11M2 9h11M2 13h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="var(--head)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v14m-2-12 2-2 2 2m-4 10 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button
 						>{#if tableState.year || tableState.type || current('year')}<small
@@ -1012,9 +1025,9 @@
 							>{/if}</th
 					><th
 						rowspan="2"
-						class="goalhead"
+						class="goalhead two-line-head"
 						title={goalColorDescription(colorScheme)}
-						>最終目標額 {@render sortArrow('goal')}<small class="goal-rate-label">達成率 {@render sortArrow('goalRate')}</small></th
+						><div class="heading-primary">最終目標額 {@render sortArrow('goal')}</div><div class="heading-secondary"><span>差額 {@render sortArrow('goalDifference')}</span><span>達成率 {@render sortArrow('goalRate')}</span></div></th
 					><th rowspan="2" class="disclosehead">内訳</th></tr
 				>
 				<tr
@@ -1064,7 +1077,7 @@
 						</td>
 						<td class="amount"
 							><b>{money(rewardTotal(row))}</b><small class="amount-difference"
-								><span>差</span><span class={differenceTone(row.total - rewardTotal(row))}>{signedMoney(row.total - rewardTotal(row))}</span></small
+								><span>差</span><span>{money(row.total - rewardTotal(row))}</span></small
 							></td
 						><td class="event"
 							>{row.eventYear}年<small
@@ -1072,7 +1085,7 @@
 								class={'event-type ' + eventTone(row)}>{eventTypeOf(row)}</small
 							></td
 						><td class="goal"
-							>{money(row.finalGoalYen ?? null)}<small class="amount-difference" aria-label={'総支援額と目標額の差 ' + signedMoney(goalDifference(row))}><span>差</span><span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></small>{#if goalPercentage(row) != null}{@const percentage =
+							>{money(row.finalGoalYen ?? null)}<small class="amount-difference" aria-label={'総支援額と目標額の差 ' + signedMoney(goalDifference(row))}><span>差</span><span class={differenceTone(goalDifference(row))}>{signedMoney(goalDifference(row))}</span></small><div class="goal-achievement"><span>達成率</span>{#if goalPercentage(row) != null}{@const percentage =
 									goalPercentage(row)}{@const color = goalColor(percentage)}<small
 									class="goal-rate"
 									style:background={color}
@@ -1080,7 +1093,7 @@
 									title="総支援額 ÷ 最終目標額"
 									aria-label={'目標達成率 ' + percentage.toFixed(1) + '%'}
 									>{percentage.toFixed(1)}%</small
-								>{/if}</td
+								>{:else}<span>—</span>{/if}</div></td
 						><td class="detail-toggle"
 							><button
 								class="disclose"
@@ -1119,6 +1132,7 @@
 	{#if filterPanel && filterView}
 		<div
 			class="popover column-popover"
+			class:member-popover={filterPanel === 'member'}
 			role="region"
 			aria-label={filterPanel === 'member' ? 'メンバーの絞り込み' : '総支援額の絞り込み'}
 			style:left={filterPosition.left + 'px'}
@@ -1158,17 +1172,15 @@
 						>
 					</select></label
 				>
+				<hr class="column-section-divider" />
 				<GroupFilter
 					gps={groupsAvailable}
 					gpMap={filterView.gpMap}
+					rows={filterView.processedData}
 					bind:selected={tableState.draft.groups}
+					bind:excluded={tableState.draft.excludedCollaborations}
 				/>
-				<label class="column-label"
-					>メンバー<select bind:value={tableState.draft.member}>
-						<option value="">全員</option>{#each filterMembers as mb}<option value={mb}>{mb}</option
-							>{/each}
-					</select></label
-				>
+				<MemberFilter groups={filterMemberGroups} bind:member={tableState.draft.member} bind:excluded={tableState.draft.excludedMembers} />
 			{:else}
 				<strong>総支援額（千円）</strong>
 				<label class="column-label"
@@ -1247,13 +1259,19 @@
 					{#if mobilePanel === 'sort'}
 						<label>項目<select bind:value={mobileSortKey}><option value="">掲載順</option>{#each sortChoices.filter((key) => !key.startsWith('price:')) as key}<option value={key}>{label(key)}</option>{/each}<option value="price">リターン単価別</option></select></label>
 						{#if mobileSortKey === 'price'}<label>単価<select bind:value={mobilePrice}>{#each available as p}<option value={String(p)}>{money(p)}</option>{/each}</select></label>
-						<label>指標<select bind:value={mobileMetric}><option value="人数">支援数</option><option value="金額">支援金額</option><option value="人数比">支援数比</option><option value="金額比">金額比</option></select></label>{/if}
+						<label>指標<select bind:value={mobileMetric}><option value="支援数">支援数</option><option value="金額">支援金額</option><option value="支援数比">支援数比</option><option value="金額比">金額比</option></select></label>{/if}
 						{#if mobileSortKey}<label>方向<select bind:value={mobileSortDirection}><option value="-1">降順 ▼</option><option value="1">昇順 ▲</option></select></label>{/if}
 					{:else if mobilePanel === 'filter' && mobileDraft}
-						<label>メンバー<select bind:value={mobileDraft.member}><option value="">全員</option>{#each mobileFilterMembers as mb}<option value={mb}>{mb}</option>{/each}</select></label>
-						<label>開催年<select bind:value={mobileDraft.year}><option value="">すべて</option>{#each years as year}<option value={String(year)}>{year}年</option>{/each}</select></label>
-						<label>イベント<select bind:value={mobileDraft.type}><option value="">すべて</option>{#each types as type}<option value={type}>{type}</option>{/each}</select></label>
-						<details><summary>グループ ({mobileDraft.groups.length} / {groupsAvailable.length})</summary><GroupFilter gps={groupsAvailable} gpMap={filterView.gpMap} bind:selected={mobileDraft.groups} /></details>
+						<div class="phone-filter-pair">
+							<label>開催年<select bind:value={mobileDraft.year}><option value="">すべて</option>{#each years as year}<option value={String(year)}>{year}年</option>{/each}</select></label>
+							<label>イベント<select bind:value={mobileDraft.type}><option value="">すべて</option>{#each types as type}<option value={type}>{type}</option>{/each}</select></label>
+						</div>
+						<hr class="phone-filter-divider" />
+						<details><summary>グループ ({mobileDraft.groups.length} / {groupsAvailable.length}){mobileDraft.excludedCollaborations?.length ? '・兼任を一部除外' : ''}</summary><GroupFilter gps={groupsAvailable} gpMap={filterView.gpMap} rows={filterView.processedData} bind:selected={mobileDraft.groups} bind:excluded={mobileDraft.excludedCollaborations} showLabel={false} /></details>
+						<MemberFilter part="only" groups={mobileMemberGroups} bind:member={mobileDraft.member} bind:excluded={mobileDraft.excludedMembers} />
+						<hr class="phone-filter-divider" />
+						<MemberFilter part="exclude" groups={mobileMemberGroups} bind:member={mobileDraft.member} bind:excluded={mobileDraft.excludedMembers} />
+						<hr class="phone-filter-divider" />
 						<label>支援額 下限（円）<input type="number" step="1000" min={fundBounds.minFund * 1000} max={fundBounds.maxFund * 1000} value={mobileDraft.minFund * 1000} oninput={(e) => mobileDraft.minFund = e.currentTarget.value === '' ? NaN : Number(e.currentTarget.value) / 1000} /></label>
 						<input class="phone-fund-slider" type="range" aria-label="支援額 下限" min={fundBounds.minFund} max={fundBounds.maxFund} step="1" value={Number.isFinite(mobileDraft.minFund) ? mobileDraft.minFund : fundBounds.minFund} oninput={(e) => mobileDraft.minFund = Number(e.currentTarget.value)} />
 						<div class="phone-fund-bounds"><span>{money(fundBounds.minFund * 1000)}</span><span>{money(fundBounds.maxFund * 1000)}</span></div>
@@ -1349,6 +1367,11 @@
 		.phone-total { display:block; font-size:16px; padding:2px 4px; border-radius:3px; white-space:nowrap; }
 		.phone-average, .phone-goal { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px; margin-top:3px; font-size:11px; color:var(--muted); }
 		.phone-average span, .phone-goal span { white-space:nowrap; }
+		.phone-goal { display:grid; grid-template-columns:minmax(0,1fr) 82px; gap:2px; }
+		.phone-goal > span:first-child { text-align:left; }
+		.phone-goal-difference { display:grid; grid-template-columns:14px minmax(0,1fr); gap:2px; text-align:left; }
+		.phone-goal-difference > span:last-child { text-align:right; }
+		.phone-goal-difference .long-difference { letter-spacing:-.55px; }
 		.phone-days { border-left:1px solid var(--line); padding-left:4px; color:var(--ink); }
 		.phone-selected { font-size:11px; color:var(--accent); }
 		.mobile-detail { margin:8px 5px 2px 24px; padding:2px 6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); overflow-wrap:anywhere; }
@@ -1362,15 +1385,25 @@
 		.mobile-detail th:first-child, .mobile-detail td:first-child { text-align:left; }
 		.mobile-detail th { background:var(--head); font-weight:500; }
 		.mobile-detail tr.chosen { background:var(--highlight); font-weight:700; }
-		.mobile-return { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-top:8px; font-size:12px; }
-		.mobile-goal-summary { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:8px 0; margin-bottom:8px; border-bottom:1px solid var(--line); font-size:12px; }
+		.mobile-totals { display:grid; grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr); align-items:baseline; gap:6px 8px; padding:8px 0; margin-bottom:8px; border-bottom:1px solid var(--line); font-size:11px; font-variant-numeric:tabular-nums; }
+		.mobile-totals > b, .mobile-total-difference { text-align:right; }
+		.mobile-total-difference { display:grid; grid-template-columns:14px 68px; justify-content:end; align-items:baseline; gap:2px; white-space:nowrap; text-align:left; }
+		.mobile-total-difference > span:nth-child(2) { text-align:right; }
+		.mobile-total-difference .long-difference { letter-spacing:-.4px; }
+		.mobile-total-rate { grid-column:1/-1; display:block; margin-top:3px; color:var(--muted); text-align:right; }
 		.mobile-goal-rate { padding:1px 3px; border-radius:3px; }
+		.mobile-duration-dates { display:flex; flex-direction:column; text-align:right; color:var(--muted); white-space:nowrap; }
+		.mobile-duration-days { align-self:center; text-align:right; white-space:nowrap; }
 		.project-table .phone-overlay { display:flex; position:fixed; inset:0; z-index:50; align-items:end; background:#1119; }
 		.phone-sheet { display:flex; flex-direction:column; width:100%; max-height:90dvh; background:var(--surface); color:var(--ink); border-radius:14px 14px 0 0; padding:8px 16px max(10px,env(safe-area-inset-bottom)); }
 		.phone-sheet header, .phone-sheet footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 		.phone-sheet-content { overflow:auto; overscroll-behavior:contain; }
 		.phone-sheet-content > label { display:flex; align-items:center; justify-content:space-between; min-height:48px; gap:8px; }
 		.phone-sheet select, .phone-sheet input[type=number] { width:62%; min-width:0; min-height:44px; font-size:16px; }
+		.phone-filter-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:6px 0; }
+		.phone-filter-pair label { display:grid; gap:4px; min-width:0; }
+		.phone-sheet .phone-filter-pair select { width:100%; }
+		.phone-filter-divider { width:100%; border:0; border-top:1px solid var(--line); margin:8px 0; }
 		.phone-sheet fieldset { display:grid; gap:4px; border:0; padding:4px 0; }
 		.phone-sheet fieldset label { min-height:44px; display:flex; align-items:center; gap:8px; }
 		.phone-sheet-content > label.phone-check { justify-content:flex-start; flex-wrap:wrap; gap:4px 8px; }
@@ -1611,7 +1644,15 @@
 	.metric-toggle { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
 	.metric-toggle button { padding: 3px 7px; border-radius: 4px; background: transparent; color: var(--muted); }
 	.metric-toggle button[aria-pressed='true'] { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px #0002; }
-	.difference-heading { font-size: 11px; font-weight: 400; }
+	.main th.two-line-head { text-align: right; }
+	.two-line-head .heading-primary,
+	.two-line-head .heading-secondary { display: flex; align-items: center; justify-content: flex-end; min-height: 26px; white-space: nowrap; }
+	.two-line-head .heading-primary { gap: 2px; font-size: 13px; font-weight: 600; }
+	.two-line-head .heading-primary .column-filter { color: inherit; }
+	.two-line-head .heading-primary .column-filter:hover,
+	.two-line-head .heading-primary .column-filter.filter-active { color: var(--accent); }
+	.two-line-head .heading-secondary { gap: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+	.two-line-head .heading-secondary > span { display: inline-flex; align-items: center; gap: 1px; }
 	.reward-percentages { font-size: 10px; }
 	.popover {
 		position: absolute;
@@ -1648,6 +1689,15 @@
 		max-height: calc(100dvh - 16px);
 		overflow-y: auto;
 		z-index: 30;
+	}
+	.column-popover.member-popover {
+		width: min(370px, calc(100vw - 16px));
+	}
+	.column-section-divider {
+		width: 100%;
+		margin: 4px 0;
+		border: 0;
+		border-top: 1px solid var(--line);
 	}
 	.column-label {
 		display: flex;
@@ -1885,18 +1935,34 @@
 		background: #304f3b;
 	}
 	.goal .goal-rate {
-		display: block;
+		display: inline-block;
 		width: max-content;
-		margin: 3px 0 0 auto;
+		margin: 0;
 		padding: 0 5px;
 		border-radius: 3px;
 		font-size: 12px;
 		line-height: 1.4;
 	}
-	.goal-rate-label {
-		display: block;
-		font-size: 12px;
+	.goal .amount-difference {
+		color: var(--muted);
+		font-size: 13px;
 		font-weight: 400;
+		margin-top: 3px;
+	}
+	.goal-achievement {
+		display: grid;
+		grid-template-columns: 1fr max-content;
+		align-items: baseline;
+		gap: 8px;
+		width: 125px;
+		max-width: 100%;
+		margin: 3px 0 0 auto;
+		color: var(--muted);
+		font-size: 13px;
+		text-align: left;
+	}
+	.goal-achievement > span:first-child {
+		text-align: right;
 	}
 	.fund b,
 	.amount b {
@@ -1945,7 +2011,7 @@
 		text-align: center;
 	}
 	.fund-heading-slash {
-		margin-inline: 5px;
+		margin-inline: 2px;
 	}
 	.amount .amount-difference, .goal .amount-difference {
 		display: grid;
@@ -1963,9 +2029,9 @@
 	}
 	.amount-difference span:first-child {
 		text-align: right;
-		font-size: 12px;
+		font-size: 13px;
 	}
-	.period { color: var(--muted); }
+	.period { color: var(--muted); font-size: 12px; }
 	.period small { color: var(--ink); }
 	.date-separator {
 		display: none;
@@ -2142,13 +2208,13 @@
 	}
 	.detail {
 		display: grid;
-		grid-template-columns: minmax(220px, 300px) minmax(370px, 560px);
+		grid-template-columns: minmax(220px, 300px) minmax(330px, 450px);
 		justify-content: end;
 		gap: 18px;
 		text-align: left;
 	}
 	.detail.has-milestones {
-		grid-template-columns: minmax(200px, 300px) minmax(370px, 560px) minmax(240px, 400px);
+		grid-template-columns: minmax(200px, 300px) minmax(330px, 450px) minmax(240px, 400px);
 	}
 	.summary strong {
 		font-size: 14px;
@@ -2170,6 +2236,18 @@
 	.summary b {
 		color: var(--ink);
 	}
+	.summary .summary-average {
+		display: grid;
+		grid-template-columns: 1fr max-content 26px max-content;
+		gap: 0;
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+	}
+	.summary-average > span:nth-child(2), .summary-average > span:last-child { text-align: right; }
+	.summary-average > span:nth-child(3) { text-align: center; }
+	.summary-goal-rate { padding: 0 5px; border-radius: 3px; font-size: 12px; }
+	.summary-period { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; }
+	.summary-period small { color: var(--muted); font-weight: 400; }
 	.difference-red, .summary b.difference-red { color: #b42332; }
 	.difference-green, .summary b.difference-green { color: #167043; }
 	.dark .difference-red, .dark .summary b.difference-red { color: #ff8c97; }
@@ -2198,21 +2276,26 @@
 		padding: 5px !important;
 		border-bottom: 1px solid var(--line);
 	}
+	.detail-table td.detail-price { position: relative; padding-left: 17px !important; text-align: right; white-space: nowrap; }
+	.detail-price .reward-color-key { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); margin: 0; }
 	.milestones {
 		font-size: 13px;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.milestones > div {
+	.milestones-list {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
-		gap: 8px;
-		white-space: pre-line;
-		margin-top: 5px;
+		gap: 5px 8px;
 	}
-	.milestones b {
+	.milestones-list > strong { grid-column: 1 / -1; }
+	.milestones-list > div { display: contents; }
+	.milestones-list > div > b {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
+	.milestones-list > div > span { min-width: 0; white-space: pre-line; }
 	.empty {
 		text-align: center;
 		padding: 22px;

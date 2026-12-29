@@ -4,7 +4,9 @@ export function createAgencyState(view) {
 	const amounts = view.processedData.map((row) => row.total);
 	const filters = {
 		groups: [...view.gpMap.keys()],
+		excludedCollaborations: [],
 		member: '',
+		excludedMembers: [],
 		year: '',
 		type: '',
 		minFund: Math.floor((amounts.length ? Math.min(...amounts) : 0) / 1000),
@@ -17,7 +19,7 @@ export function createAgencyState(view) {
 		pageSize: 20,
 		page: 1,
 		secondary: [],
-		metric: '人数',
+		metric: '支援数',
 		priceSortBasis: 'order',
 		listingOrder: false,
 		hidden: [],
@@ -28,7 +30,40 @@ export function createAgencyState(view) {
 		type: ''
 	};
 }
-const copyFilters = (filters) => ({ ...filters, groups: [...filters.groups] });
+const copyFilters = (filters) => ({
+	...filters,
+	groups: [...filters.groups],
+	excludedCollaborations: [...(filters.excludedCollaborations ?? [])],
+	excludedMembers: [...(filters.excludedMembers ?? [])]
+});
+
+// A shared project can be reached through either group. The same key controls it in both rows.
+export function collaborationKey(row, member) {
+	return JSON.stringify([[...row.group].sort(), member]);
+}
+
+export function sharedGroupMembers(rows) {
+	const byGroup = new Map();
+	for (const row of rows) {
+		if (row.group.length < 2) continue;
+		for (const group of row.group) {
+			if (!byGroup.has(group)) byGroup.set(group, new Map());
+			for (const member of row.member.split(',').map((name) => name.trim())) {
+				const key = collaborationKey(row, member);
+				const entries = byGroup.get(group);
+				if (!entries.has(key))
+					entries.set(key, {
+						key,
+						member,
+						otherGroups: row.group.filter((name) => name !== group),
+						count: 0
+					});
+				entries.get(key).count++;
+			}
+		}
+	}
+	return byGroup;
+}
 export function applyDraft(state) {
 	const { minFund, maxFund } = state.draft;
 	if (!Number.isFinite(minFund) || !Number.isFinite(maxFund) || minFund > maxFund)
@@ -54,7 +89,13 @@ export function applyEventFilters(state, year, type) {
 	state.page = 1;
 }
 export function applyMemberFilters(state) {
-	state.applied = { ...state.applied, groups: [...state.draft.groups], member: state.draft.member };
+	state.applied = {
+		...state.applied,
+		groups: [...state.draft.groups],
+		excludedCollaborations: [...(state.draft.excludedCollaborations ?? [])],
+		member: state.draft.member,
+		excludedMembers: [...(state.draft.excludedMembers ?? [])]
+	};
 	state.page = 1;
 }
 export function applyFundingFilters(state, view) {
@@ -75,11 +116,21 @@ export function filterAgencyRows(rows, filters) {
 	return rows.filter(
 		(row) =>
 			row.group.some((group) => filters.groups.includes(group)) &&
+			(row.group.length < 2 ||
+				!row.member
+					.split(',')
+					.some((member) =>
+						(filters.excludedCollaborations ?? []).includes(collaborationKey(row, member.trim()))
+					)) &&
 			(!filters.member ||
 				row.member
 					.split(',')
 					.map((s) => s.trim())
 					.includes(filters.member)) &&
+			!row.member
+				.split(',')
+				.map((s) => s.trim())
+				.some((member) => (filters.excludedMembers ?? []).includes(member)) &&
 			(filters.year === '' || row.eventYear === Number(filters.year)) &&
 			(!filters.type || row.type === filters.type) &&
 			row.total >= filters.minFund * 1000 &&
