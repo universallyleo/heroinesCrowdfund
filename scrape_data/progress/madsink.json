@@ -13,7 +13,7 @@
       "title": "【緋雨玲生誕祭2027】応援プロジェクト",
       "description": "",
       "status": "unfinished",
-      "lastAttemptAt": "2026-12-27T09:00:05Z",
+      "lastAttemptAt": "2026-12-29T13:52:46Z",
       "error": null,
       "sourceIds": [
         "madsink"
@@ -23,9 +23,9 @@
       "url": "https://camp-fire.jp/projects/999215/view",
       "title": "【随狂アク生誕祭2027】応援プロジェクト",
       "description": "",
-      "status": "unfinished",
-      "lastAttemptAt": "2026-12-27T09:00:01Z",
-      "error": null,
+      "status": "failed",
+      "lastAttemptAt": "2026-12-29T13:52:43Z",
+      "error": "Unreviewed MAD’S iNK member/group mapping: 随狂アク",
       "sourceIds": [
         "madsink"
       ]
@@ -35,7 +35,7 @@
       "title": "【真鬼マナセ生誕祭2027】応援プロジェクト",
       "description": "",
       "status": "unfinished",
-      "lastAttemptAt": "2026-12-27T08:59:59Z",
+      "lastAttemptAt": "2026-12-29T13:52:41Z",
       "error": null,
       "sourceIds": [
         "madsink"
@@ -46,7 +46,7 @@
       "title": "【-I’ll-生誕祭2027】応援プロジェクト",
       "description": "",
       "status": "unfinished",
-      "lastAttemptAt": "2026-12-27T08:59:57Z",
+      "lastAttemptAt": "2026-12-29T13:52:40Z",
       "error": null,
       "sourceIds": [
         "madsink"
@@ -57,7 +57,7 @@
       "title": "【ありすりあ卒業公演】応援プロジェクト",
       "description": "",
       "status": "unfinished",
-      "lastAttemptAt": "2026-12-27T08:59:56Z",
+      "lastAttemptAt": "2026-12-29T13:52:38Z",
       "error": null,
       "sourceIds": [
         "madsink"
