@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "agencyId": "heroines",
+  "projectId": "993664",
+  "milestones": [
+    {
+      "amountThousandYen": 100.0,
+      "unlock": "開催決定！スタンドフラワー設置"
+    },
+    {
+      "amountThousandYen": 2000.0,
+      "unlock": "生誕オリジナル衣装(メンバー衣装含)"
+    },
+    {
+      "amountThousandYen": 2200.0,
+      "unlock": "スタンドフラワーアップグレード①"
+    },
+    {
+      "amountThousandYen": 3200.0,
+      "unlock": "舞台装飾"
+    },
+    {
+      "amountThousandYen": 3700.0,
+      "unlock": "後夜祭オリジナル衣装"
+    },
+    {
+      "amountThousandYen": 3900.0,
+      "unlock": "スタンドフラワーアップグレード②"
+    },
+    {
+      "amountThousandYen": 5900.0,
+      "unlock": "舞台装飾アップグレード"
+    },
+    {
+      "amountThousandYen": 6900.0,
+      "unlock": "生誕オリジナル楽曲①"
+    },
+    {
+      "amountThousandYen": 7400.0,
+      "unlock": "生誕仕様特別マイク制作"
+    },
+    {
+      "amountThousandYen": 8400.0,
+      "unlock": "生誕オリジナル楽曲②"
+    },
+    {
+      "amountThousandYen": 8600.0,
+      "unlock": "スタンドフラワーアップグレード③"
+    },
+    {
+      "amountThousandYen": 8800.0,
+      "unlock": "生誕オリジナル楽曲サブスク配信"
+    },
+    {
+      "amountThousandYen": 10800.0,
+      "unlock": "生誕楽曲MV制作"
+    },
+    {
+      "amountThousandYen": 15800.0,
+      "unlock": "生誕イベント本祭&後夜祭 生配信"
+    }
+  ]
+}
